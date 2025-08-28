@@ -34,8 +34,48 @@ def cost(d, J, i):
     
     return ldet_dict[str(sorted(iJ))] - ldet_dict[str(sorted(J))]
 
-    
+def G(d, J, i, C_set, lambda_c, regu_Lambda):
+    global ldet_dict
+    # J = J.tolist()
+    ndata = d.ndata
+    data = d.data
+    # ldet term
+    if len(J) == 0:
+        if str([i]) not in ldet_dict.keys():
+            ldet_dict[str([i])] = np.log(np.var(data[:, i]))
+        val = ldet_dict[str([i])]
+    else:
+        iJ = J.copy()
+        iJ = np.insert(iJ, 0, i).tolist()
+        if str(sorted(iJ)) not in ldet_dict.keys():
+            ldet_dict[str(sorted(iJ))] = np.log(np.linalg.det(np.cov(data[:,iJ].T) * (ndata - 1) / ndata))
+        val = ldet_dict[str(sorted(iJ))]
+    # lambda_c term
+    for c_index in range(len(C_set)):
+        C = C_set[c_index]
+        add = 0
+        if i in C:
+            for j in J:
+                if j in C: 
+                    add = 1 # there is intersection between J and C
+            val += add * lambda_c[c_index] / ndata
+    # regularize term
+    val += regu_Lambda * len(J) / ndata
+    return val
 
+def H(d, J):
+    global ldet_dict
+    # J = J.tolist()
+    ndata = d.ndata
+    data = d.data
+    # entropy term
+    if len(J) == 0:
+        val = 0
+    else:
+        if str(sorted(J)) not in ldet_dict.keys():
+            ldet_dict[str(sorted(J))] = np.log(np.cov(data[:, J].T) * (ndata - 1) / ndata)
+        val = ldet_dict[str(sorted(J))]
+    return val
 
 def g(d, x, i, C_set, lambda_c, regu_Lambda):
     global ldet_dict
