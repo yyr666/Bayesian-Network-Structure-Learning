@@ -110,11 +110,10 @@ class ColumnGeneration:
                         init_choice = available_choice[i]
                         init_pattern = self.K[i][init_choice,:] # for warm-start initialization in DCA
                         if self.method=='DCA' or self.method=='DCA-HC':
-                            # dcasolver = DCASolver(d, self.data_type, self.K, i, init_pattern, duals, self.C_set, 1e5, 1e5, 1e-2, 1e-2, regu_Lambda)
-                            # dcasolver = DCASolver(d, self.data_type, self.K, i, init_pattern, duals, self.C_set, 1e5, 1e5, 1e-6, 1e-4, regu_Lambda, self.evaluated_permutation)
-                            # self.K, pattern, pricing_obj, eval_time, self.evaluated_permutation[i] = dcasolver.solve()
-                            supsubsolver = SupSubSolver(d, self.data_type, self.K, i, init_pattern, duals, self.C_set, regu_Lambda, self.evaluated_permutation)
-                            self.K, pattern, pricing_obj, eval_time, self.evaluated_permutation[i] = supsubsolver.solve()
+                            dcasolver = DCASolver(d, self.data_type, self.K, i, init_pattern, duals, self.C_set, 1e5, 1e5, 1e-6, 1e-4, regu_Lambda, self.evaluated_permutation)
+                            self.K, pattern, pricing_obj, eval_time, self.evaluated_permutation[i] = dcasolver.solve()
+                            # supsubsolver = SupSubSolver(d, self.data_type, self.K, i, init_pattern, duals, self.C_set, regu_Lambda, self.evaluated_permutation)
+                            # self.K, pattern, pricing_obj, eval_time, self.evaluated_permutation[i] = supsubsolver.solve()
                         if self.method=='MINLP':
                             MIP_solver = pricing_IP(d, i, duals, self.C_set, regu_Lambda)
                             pattern, pricing_obj, eval_time = MIP_solver.solve_pricing()
@@ -214,21 +213,21 @@ class ColumnGeneration:
                 self.converge_count += 1
 
             if self.converge_count >= count_lim: # treat as convergence for CG
-                # new_pattern_found = False
-                # mp = MasterProblem(d, self.data_type, self.K, self.C_set, True, regu_Lambda, self.save_path_2)
-                # master_model, X = mp.solve()
-                # duals = master_model.getAttr('Pi', master_model.getConstrs())
-                # print('-------------Check with exact pricing---------------------')
-                # new_pattern_found = False
-                # for i in range(n):
-                #     print('Exact pricing for node ', i)
-                #     exact_solver = ExactPricingSolver(d, self.data_type, self.K, i, init_pattern, duals, self.C_set, 1e3, 1e-6, regu_Lambda, self.evaluated_permutation)
-                #     self.K, pattern, pricing_obj, self.evaluated_permutation[i] = exact_solver.solve()
-                #     pricing_history[i] = round(pricing_obj, 2)
-                #     if pricing_obj < -pricing_err:
-                #         new_pattern_found = True
-                # print('Pricing objective\n', pricing_history.values())
-                # if not new_pattern_found:
+                new_pattern_found = False
+                mp = MasterProblem(d, self.data_type, self.K, self.C_set, True, regu_Lambda, self.save_path_2)
+                master_model, X = mp.solve()
+                duals = master_model.getAttr('Pi', master_model.getConstrs())
+                print('-------------Check with exact pricing---------------------')
+                new_pattern_found = False
+                for i in range(n):
+                    print('Exact pricing for node ', i)
+                    exact_solver = ExactPricingSolver(d, self.data_type, self.K, i, init_pattern, duals, self.C_set, 1e3, 1e-6, regu_Lambda, self.evaluated_permutation)
+                    self.K, pattern, pricing_obj, self.evaluated_permutation[i] = exact_solver.solve()
+                    pricing_history[i] = round(pricing_obj, 2)
+                    if pricing_obj < -pricing_err:
+                        new_pattern_found = True
+                print('Pricing objective\n', pricing_history.values())
+                if not new_pattern_found:
                     break
     
             

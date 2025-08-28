@@ -78,13 +78,13 @@ def H(d, J, i, regu_Lambda):
     return val
 
 
-def g(d, x, i, C_set, lambda_c, regu_Lambda):
+def g(d, x, i, C_set, lambda_c):
     global entropy_dict
     sigma = np.argsort(-x).tolist()
-    s = quick_subgrad_1(d, i, sigma, regu_Lambda) + quick_subgrad_2(d, i, sigma, C_set, lambda_c)
+    s = quick_subgrad_1(d, i, sigma) + quick_subgrad_2(d, i, sigma, C_set, lambda_c)
     return np.dot(x, s)+entropy_dict[str([i])], s
 
-def quick_subgrad_1(d, i, sigma_origin, regu_Lambda):
+def quick_subgrad_1(d, i, sigma_origin):
     global entropy_dict
     n = d.n
     ndata = d.ndata
@@ -144,12 +144,11 @@ def quick_subgrad_2(d, i, sigma_origin, C_set, lambda_c):
         prev = current
     return s2
 
-def h(d, x, i):
+def h(d, x, i, regu_Lambda):
     global entropy_dict
     n = d.n
     ndata = d.ndata
     data = d.data
-    regu_Lambda = 0.5*np.log(ndata)
     
     sigma = np.argsort(-x).tolist()
     for k in range(n-1):
@@ -184,12 +183,11 @@ def h(d, x, i):
 
     return np.dot(y, x) - regu_Lambda/ndata*(d.arity[i]-1), y
 
-def linear_subgrad(d, i):
+def linear_subgrad(d, i, regu_Lambda):
     global entropy_dict
     data = d.data
     ndata = d.ndata
     n = d.n
-    regu_Lambda = 0.5*np.log(ndata)
 
     data = np.delete(data,i,1)
     N = list(range(n-1)) # ground set

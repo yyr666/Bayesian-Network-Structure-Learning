@@ -24,24 +24,37 @@ class DCASolver:
         self.prune_dict = {} # to avoid repeat calculating cost in prune()
         self.evaluated_permutation = evaluated_permutation[i]
 
-    def convex_program(self, d, y, x, i, C_set, lambda_c, maxit2, err2, regu_Lambda, reserved_data):
-        n = d.n
+    def g(self, x):
+        n = self.data.n
         if self.data_type=='C':
-            g = continuous_scores.g
+            return continuous_scores.g(self.data, x, self.i, self.C_set, self.duals[n:], self.regu_Lambda)
+        else:
+            return discrete_scores.g(self.data, x, self.i, self.C_set, self.duals[n:])
+        
+    def h(self, x):
+        if self.data_type=='C':
+            return continuous_scores.h(self.data, x, self.i)
+        else:
+            return discrete_scores.h(self.data, x, self.i, self.regu_Lambda)
+
+    def convex_program(self, y, x, reserved_data):
+        d = self.data
+        n = d.n
+        i = self.i
+        
+        if self.data_type=='C':
             constant_g = np.log(np.var(d.data[:,i]))
             constant_h = 0
-            # constant_g = continuous_scores.ldet_G(d,[],i)
         else:
-            g = discrete_scores.g
             constant_g = discrete_scores.entropy_dict[str([i])]
-            constant_h = regu_Lambda/d.ndata*(d.arity[i]-1)
+            # constant_h = regu_Lambda/d.ndata*(d.arity[i]-1)
 
         x1 = x  # warm-start
         iter = 0
         time1 = time.time()
-        _, s1 = g(d, x1, i, C_set, lambda_c, regu_Lambda)
+        _, s1 = self.g(x1)
         x2 = (s1 < 0) * 1
-        _, s2 = g(d, x2, i, C_set, lambda_c, regu_Lambda)
+        _, s2 = self.g(x2)
         time2 = time.time()
         self.evaluation_time += time2 - time1
 
@@ -73,7 +86,7 @@ class DCASolver:
         model.setObjective(z - gp.quicksum(y[k] * x[k] for k in range(n-1)), GRB.MINIMIZE)
 
         UB = np.inf
-        while iter < maxit2:
+        while iter < self.maxit2:
             model.Params.Threads = 1
             model.update()
             model.optimize()
@@ -84,12 +97,12 @@ class DCASolver:
             x_new = np.array([x[k].x for k in range(n-1)])  # Get optimal solution for x
             self.evaluated_permutation.append(str(np.argsort(-x_new).tolist())) # save for exact pricing
             time1 = time.time()
-            g_new, s_new = g(d, x_new, i, C_set, lambda_c, regu_Lambda)
+            g_new, s_new = self.g(x_new)
             time2 = time.time()
             self.evaluation_time += time2 - time1
             UB = min(UB, g_new - np.dot(x_new, y))  # Upper bound as true function value of x
             # print(LB, UB)
-            if abs(UB - LB) < err2:
+            if abs(UB - LB) < self.err2:
                 return x_new, (model,x,z)
 
             # Add new constraint
@@ -100,41 +113,37 @@ class DCASolver:
         # print(iter)
         return x_new, (model,x,z)
 
-    def pricing_DCA(self, K, d, i, init_pattern, duals, C_set, maxit1, maxit2, err1, err2, regu_Lambda):
+    def solve(self):
+        d = self.data
         n = d.n
         ndata = d.ndata
-        lambda_c = duals[n:]
-        if self.data_type=='C':
-            g = continuous_scores.g
-            h = continuous_scores.h
-        else:
-            g = discrete_scores.g
-            h = discrete_scores.h
+        i = self.i
+        lambda_c = self.duals[n:]
 
         if len(self.K[i])<50: # can tune this to control #candidates
             x = np.random.rand(n)
             # print(x)
         else:
-            x = init_pattern
+            x = self.init_pattern
         x = np.delete(x, i)
 
         iter = 0
         reserved_data = None
-        while iter < maxit1:
+        while iter < self.maxit1:
             # Step 1: Get a new permutation and calculate y (subgradient for h)
             time1 = time.time()
-            _, y = h(d, x, i)
+            _, y = self.h(x)
             time2 = time.time()
             self.evaluation_time += time2 - time1
 
             # Step 2: Fix y, solve for a better x through convex programming
-            new_x, reserved_data = self.convex_program(d, y, x, i, C_set, lambda_c, maxit2, err2, regu_Lambda, reserved_data)
+            new_x, reserved_data = self.convex_program(y, x, reserved_data)
             # print(new_x)
             # add more patterns
             new_x[np.where(new_x > 0.5)] = 1
             new_x[np.where(new_x <=0.5)] = 0
             time1 = time.time()
-            cost_x = g(d, new_x, i, C_set, lambda_c, regu_Lambda)[0] - h(d, new_x, i)[0]
+            cost_x = self.g(new_x)[0] - self.h(new_x)[0]
             time2 = time.time()
             self.evaluation_time += time2 - time1
             # if self.data_type=='C':
@@ -142,11 +151,10 @@ class DCASolver:
             # else:
             #     obj_x = cost_x * ndata - duals[i]
             # if obj_x < err1:
-            K[i] = np.vstack((K[i], np.insert(new_x, i, 0)))
+            self.K[i] = np.vstack((self.K[i], np.insert(new_x, i, 0)))
 
             time1 = time.time()
-            if abs(g(d, x, i, C_set, lambda_c, regu_Lambda)[0] - h(d, x, i)[0] -
-                g(d, new_x, i, C_set, lambda_c, regu_Lambda)[0] + h(d, new_x, i)[0]) < err1:
+            if abs(self.g(x)[0] - self.h(x)[0] - cost_x) < self.err1:
                 x = new_x
                 time2 = time.time()
                 self.evaluation_time += time2 - time1
@@ -159,16 +167,16 @@ class DCASolver:
         x[np.where(x > 0.5)] = 1
         x[np.where(x <= 0.5)] = 0
         time1 = time.time()
-        cost_x = g(d, x, i, C_set, lambda_c, regu_Lambda)[0] - h(d, x, i)[0]
+        cost_x = self.g(x)[0] - self.h(x)[0]
         # print(cost_x)
         # print(x)
         time2 = time.time()
         self.evaluation_time += time2 - time1
         if self.data_type=='C':
-            obj_x = cost_x * ndata/2 + (np.log(2*np.pi) + 1) * ndata/2 - duals[i]
+            obj_x = cost_x * ndata/2 + (np.log(2*np.pi) + 1) * ndata/2 - self.duals[i]
             # print(obj_x)
         else:
-            obj_x = cost_x * ndata - duals[i]
+            obj_x = cost_x * ndata - self.duals[i]
 
         
         x = np.insert(x, i, 0)
@@ -178,13 +186,9 @@ class DCASolver:
         # x[J] = 1
         # x[np.where(x > 0.5)] = 1
         # x[np.where(x <= 0.5)] = 0
-        K[i] = np.vstack((K[i], x))
+        self.K[i] = np.vstack((self.K[i], x))
         # print(x)
-        return K, x, obj_x
-    
-    def solve(self):
-        self.K, self.x, self.obj = self.pricing_DCA(self.K, self.data, self.i, self.init_pattern, self.duals, self.C_set, self.maxit1, self.maxit2, self.err1, self.err2, self.regu_Lambda)
-        return self.K, self.x, self.obj, self.evaluation_time, self.evaluated_permutation
+        return self.K, x, obj_x, self.evaluation_time, self.evaluated_permutation
     
     # def prune(self, i, admited_J, current_best_cost): # locally search for optimal substructure
     #     d = self.data

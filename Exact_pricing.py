@@ -19,6 +19,25 @@ class ExactPricingSolver:
         self.save_path = "/home/yryang/Bayesian_Network/my_bn/Result/"
         self.evaluated_permutation = evaluated_permutation[i]
 
+    def g(self, x):
+        n = self.data.n
+        if self.data_type=='C':
+            return continuous_scores.g(self.data, x, self.i, self.C_set, self.duals[n:], self.regu_Lambda)
+        else:
+            return discrete_scores.g(self.data, x, self.i, self.C_set, self.duals[n:])
+        
+    def h(self, x):
+        if self.data_type=='C':
+            return continuous_scores.h(self.data, x, self.i)
+        else:
+            return discrete_scores.h(self.data, x, self.i, self.regu_Lambda)
+
+    def linear_subgrad(self):
+        if self.data_type=='C':
+            return continuous_scores.linear_subgrad(self.data, self.i)
+        else:
+            return discrete_scores.linear_subgrad(self.data, self.i, self.regu_Lambda)
+
     def solve(self):
         global best_func_value
 
@@ -28,19 +47,13 @@ class ExactPricingSolver:
         i = self.i
         lambda_c = self.duals[n:]
         if self.data_type=='C':
-            g = continuous_scores.g
-            h = continuous_scores.h
             constant_g = np.log(np.var(d.data[:,i]))
-            linear_subgrad = continuous_scores.linear_subgrad
             hl = continuous_scores.h_linear
             rho = continuous_scores.rho
             quick_subgrad_1 = continuous_scores.quick_subgrad_1
             quick_subgrad_2 = continuous_scores.quick_subgrad_2
         else:
-            g = discrete_scores.g
-            h = discrete_scores.h
             constant_g = discrete_scores.entropy_dict[str([i])]
-            linear_subgrad = discrete_scores.linear_subgrad
             hl = discrete_scores.h_linear
             rho = discrete_scores.rho
             quick_subgrad_1 = discrete_scores.quick_subgrad_1
@@ -73,9 +86,9 @@ class ExactPricingSolver:
         # add initial constraint to prevent unbounded solution
         xk[np.where(xk > 0.5)] = 1
         xk[np.where(xk <=0.5)] = 0
-        _, sk = g(d, xk, i, self.C_set, lambda_c, self.regu_Lambda)
+        _, sk = self.g(xk)
 
-        sl = linear_subgrad(d, i)
+        sl = self.linear_subgrad()
         model.addConstr(z >= gp.quicksum((sk[j]+sl[j]) * x[j] for j in range(n-1)) + constant_g)
 
         model.addConstr(eta <= hl(d, xk, i)[0] + gp.quicksum(rho(d, xk, i, j)*x[j] for j in range(n-1)))
@@ -84,7 +97,10 @@ class ExactPricingSolver:
 
         for sigma_str in self.evaluated_permutation:
             sigma = np.asarray(eval(sigma_str))
-            s1 = quick_subgrad_1(d, i, sigma, self.regu_Lambda)
+            if self.data_type=='C':
+                s1 = quick_subgrad_1(d, i, sigma, self.regu_Lambda)
+            else:
+                s1 = quick_subgrad_1(d, i, sigma)
             s2 = quick_subgrad_2(d, i, sigma, self.C_set, lambda_c)
             s = s1+s2
             model.addConstr(z >= gp.quicksum((s[j]+sl[j]) * x[j] for j in range(n-1)) + constant_g)
@@ -102,7 +118,7 @@ class ExactPricingSolver:
                     sigma = str(np.argsort(-xk).tolist())
                     if sigma not in self.evaluated_permutation: # no cutting plane for the current piece
                         # print(xk)
-                        gk, sk = g(d, xk, i, self.C_set, lambda_c, self.regu_Lambda)
+                        gk, sk = self.g(xk)
                         # violation check
                         if gk < np.sum((sk[j]+sl[j]) * xk[j] for j in range(n-1)) + constant_g - self.err:
                             model.cbLazy(z >= gp.quicksum((sk[j]+sl[j]) * x[j] for j in range(n-1)) + constant_g)
@@ -110,7 +126,7 @@ class ExactPricingSolver:
 
             if where == GRB.Callback.MIPSOL:
                 xk = np.array(list(model.cbGetSolution(x).values()))
-                gk, sk = g(d, xk, i, self.C_set, lambda_c, self.regu_Lambda)
+                gk, sk = self.g(xk)
                 # if i==3:
                 #     print(xk, gk, np.sum((sk[j]) * xk[j] for j in range(n-1)) + constant_g)
                 if gk < np.sum((sk[j]+sl[j]) * xk[j] for j in range(n-1)) + constant_g - self.err:
@@ -124,7 +140,7 @@ class ExactPricingSolver:
                 model.cbLazy(eta <= hl(d, xk, i)[0] + gp.quicksum(rho(d, xk, i, j)*x[j] for j in range(n-1)))
 
                 cp_value = model.cbGet(GRB.Callback.MIPSOL_OBJ)
-                current_value = g(d, xk, i, self.C_set, lambda_c, self.regu_Lambda)[0] - h(d, xk, i)[0]
+                current_value = self.g(xk)[0] - self.h(xk)[0]
                 best_func_value = min(best_func_value, current_value)
                 # print(cp_value, best_func_value)
                 # print(xk)
@@ -138,7 +154,7 @@ class ExactPricingSolver:
         model.update()
         model.optimize(cb)
         xk = np.array([x[k].X for k in range(n-1)])
-        val = g(d, xk, i, self.C_set, lambda_c, self.regu_Lambda)[0] - h(d, xk, i)[0]
+        val = self.g(xk)[0] - self.h(xk)[0]
         # val = model.ObjVal
         z_val = z.x
         eta_val = eta.x
