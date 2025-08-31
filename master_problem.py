@@ -9,7 +9,7 @@ from continuous_scores import ldet_dict
 
 
 class MasterProblem:
-    def __init__(self, data, data_type, K, C_set, linear_relaxation, regu_Lambda, save_path):
+    def __init__(self, data, data_type, K, C_set, linear_relaxation, regu_Lambda, save_path, node_fixed):
         self.data = data
         self.K = K
         self.C_set = C_set
@@ -20,6 +20,7 @@ class MasterProblem:
         self.X = None
         self.data_type = data_type
         self.sol_X = None
+        self.node_fixed = node_fixed
         # self.graph_ls = []
 
     def define_master_problem(self):
@@ -58,6 +59,9 @@ class MasterProblem:
                 var = self.model.addVar(lb=0, vtype=vtype, name=f'X{i}[{j}]')
                 var_list.append(var)
             self.X.append(var_list)
+        for i in self.node_fixed.keys():
+            j = np.where(self.node_fixed[i]==1)[0][0]
+            self.X[i][j].lb = 1
 
         # Define objective
         total_cost = gp.quicksum(self.X[i][j] * cost_dic[i][j] for i in range(n) for j in range(len(self.K[i])))
