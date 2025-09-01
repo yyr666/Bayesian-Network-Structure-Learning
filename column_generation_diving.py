@@ -158,7 +158,7 @@ class ColumnGeneration_diving:
             '''
             separation_part_start_time = time.time()
             print('begin separation*************************')
-            while (time.time()-time_start) < self.time_limit and new_pattern_found:
+            while (time.time()-time_start) < self.time_limit:
                 '''
                 Solve RMLP and obtain optimal primal solutions
                 '''
