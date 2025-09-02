@@ -46,7 +46,7 @@ def run(data_type, n, N, d, data_index):
     regu_Lambda = 0.5 * np.log(data.ndata) # for BIC
     method = 'DCA' # 'DCA' for pure DC Algorithm or 'HC' for adding hill climbing
     time_limit = 10800 # 3 hours
-    cg = ColumnGeneration_diving(data, regu_Lambda, method, time_limit, save_path)
+    cg = ColumnGeneration(data, regu_Lambda, method, time_limit, save_path)
     start = time.time()
     graph_mtx, f = cg.column_generation()
     end = time.time()

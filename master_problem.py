@@ -9,7 +9,7 @@ from continuous_scores import ldet_dict
 
 
 class MasterProblem:
-    def __init__(self, data, data_type, K, C_set, linear_relaxation, regu_Lambda, save_path, node_fixed):
+    def __init__(self, data, data_type, K, C_set, linear_relaxation, regu_Lambda, save_path):
         self.data = data
         self.K = K
         self.C_set = C_set
@@ -18,9 +18,10 @@ class MasterProblem:
         self.save_path = save_path
         self.model = None
         self.X = None
+        self.x = None
         self.data_type = data_type
         self.sol_X = None
-        self.node_fixed = node_fixed
+        # self.node_fixed = node_fixed
         # self.graph_ls = []
 
     def define_master_problem(self):
@@ -52,6 +53,7 @@ class MasterProblem:
         # self.model.setParam(GRB.Param.TimeLimit, 60)
         self.model.update()
         vtype = GRB.CONTINUOUS if self.linear_relaxation else GRB.BINARY
+        # pattern choice variable
         self.X = []
         for i in range(n):
             var_list = []
@@ -59,22 +61,37 @@ class MasterProblem:
                 var = self.model.addVar(lb=0, vtype=vtype, name=f'X{i}[{j}]')
                 var_list.append(var)
             self.X.append(var_list)
-        for i in self.node_fixed.keys():
-            j = np.where(self.node_fixed[i]==1)[0][0]
-            self.X[i][j].lb = 1
+
+        # For diving heuristic, add bound to node fixed
+        # for i in self.node_fixed.keys():
+        #     j = np.where(self.node_fixed[i]==1)[0][0]
+        #     self.X[i][j].lb = 1
+
+        # add edge variables
+        self.x = self.model.addVars(range(n), range(n), vtype=GRB.CONTINUOUS, name="x")
+
 
         # Define objective
         total_cost = gp.quicksum(self.X[i][j] * cost_dic[i][j] for i in range(n) for j in range(len(self.K[i])))
         self.model.setObjective(total_cost, GRB.MINIMIZE)
 
         # Define constraints
+        # one constraint
         for i in range(n):
-            self.model.addConstr(gp.quicksum(self.X[i][j] for j in range(len(self.K[i]))) == 1, name=f'one[{i}]')
+            self.model.addConstr(gp.quicksum(self.X[i][k] for k in range(len(self.K[i]))) == 1, name=f'one[{i}]')
 
+        # cluster constraint
         for C_index in range(len(self.C_set)):
             C = self.C_set[C_index]
-            cluster = gp.quicksum(self.X[i][j] for i in C for j in range(len(self.K[i])) if len([v for v in np.where(self.K[i][j, :] == 1)[0] if v in C]) != 0)
+            cluster = gp.quicksum(self.X[i][k] for i in C for k in range(len(self.K[i])) if len([v for v in np.where(self.K[i][k, :] == 1)[0] if v in C]) != 0)
             self.model.addConstr(-cluster >= 1 - len(C), name=f'cluster[{C_index}]')
+
+        # relationship between pattern choice variable xiJ and edge variable xij
+        for i in range(n):
+            for j in range(n):
+                for k in range(len(self.K[i])):
+                    if self.K[i][k, j] == 1: # j in J
+                        self.model.addConstr(self.x[i, j] == gp.quicksum(self.X[i][k]))
 
     def set_initial_solution(self, sol_X):
         self.sol_X = sol_X
@@ -125,7 +142,7 @@ class MasterProblem:
             return self.model, self.C_set, self.X
         else:
             self.model.optimize()
-            return self.model, self.X
+            return self.model, self.X, self.x
         # if self.model.status != GRB.OPTIMAL:
         #     print(self.model.status)
         #     raise RuntimeError("Master problem optimization failed")
