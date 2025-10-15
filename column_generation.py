@@ -92,11 +92,8 @@ class ColumnGeneration:
                 
                 # extract solutions from Master LP
                 sol_X = [np.array([var.X for var in var_list]) for var_list in X]
-                sol_x = np.array([[x[i, j].X for j in range(n)] for i in range(n)])
-                print(sol_X)
-                print(self.K)
-                print(sol_x)
-                exit()
+                # sol_x = np.array([[x[i, j].X for j in range(n)] for i in range(n)])
+                
                 # rc_ls = [np.array([var.RC for var in var_dict.values()]) for var_dict in X]
 
                 available_choice = {} # choice of patterns for initilization in DCA

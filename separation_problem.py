@@ -48,10 +48,13 @@ class SeparationProblem:
         C = set(C)
         if C in self.C_set:
             self.have_cycle = False
-        elif len(C) >= 2:
+        # elif len(C) >= 2:
+        #     self.C_set.append(C)
+        #     self.have_cycle = True
+        # else:
+        #     self.have_cycle = False
+        else:
             self.C_set.append(C)
             self.have_cycle = True
-        else:
-            self.have_cycle = False
         return self.have_cycle, self.C_set
         

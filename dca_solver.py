@@ -7,9 +7,9 @@ import time
 import math
 
 class DCASolver:
-    def __init__(self, data, data_type, K, i, init_pattern, duals, C_set, maxit1, maxit2, err1, err2, regu_Lambda,evaluated_permutation):
+    def __init__(self, data, K, i, init_pattern, duals, C_set, maxit1, maxit2, err1, err2, regu_Lambda, obl_edge, forb_edge):
         self.data = data
-        self.data_type = data_type
+        self.data_type = self.data.data_type
         self.K = K
         self.i = i
         self.init_pattern = init_pattern
@@ -21,15 +21,15 @@ class DCASolver:
         self.err2 = err2
         self.regu_Lambda = regu_Lambda
         self.evaluation_time = 0
-        self.prune_dict = {} # to avoid repeat calculating cost in prune()
-        self.evaluated_permutation = evaluated_permutation[i]
+        self.obl_edge = obl_edge
+        self.forb_edge = forb_edge
 
     def g(self, x):
         n = self.data.n
         if self.data_type=='C':
-            return continuous_scores.g(self.data, x, self.i, self.C_set, self.duals[n:], self.regu_Lambda)
+            return continuous_scores.g(self.data, x, self.i, self.C_set, self.duals[n:n+len(self.C_set)], self.duals[n+len(self.C_set):], self.regu_Lambda)
         else:
-            return discrete_scores.g(self.data, x, self.i, self.C_set, self.duals[n:])
+            return discrete_scores.g(self.data, x, self.i, self.C_set, self.duals[n:n+len(self.C_set)], self.duals[n+len(self.C_set):])
         
     def h(self, x):
         if self.data_type=='C':
@@ -44,10 +44,8 @@ class DCASolver:
         
         if self.data_type=='C':
             constant_g = np.log(np.var(d.data[:,i]))
-            constant_h = 0
         else:
             constant_g = discrete_scores.entropy_dict[str([i])]
-            # constant_h = regu_Lambda/d.ndata*(d.arity[i]-1)
 
         x1 = x  # warm-start
         iter = 0
@@ -74,6 +72,19 @@ class DCASolver:
             z.setAttr('lb',-GRB.INFINITY)
             z.setAttr('ub', GRB.INFINITY)  # Set last variable's upper bound to infinity
 
+            if self.obl_edge is not None and i in self.obl_edge.keys():
+                for j in self.obl_edge[i]:
+                    if j > i:
+                        x[j-1].lb = 1
+                    else:
+                        x[j].lb = 1
+            if self.forb_edge is not None and i in self.forb_edge.keys():
+                for j in self.forb_edge[i]:
+                    if j > i:
+                        x[j-1].ub = 0
+                    if j < i:
+                        x[j].ub = 0
+
             # Add initial constraints
             model.addConstr(z >= gp.quicksum(s1[k] * x[k] for k in range(n-1)) + constant_g)
             model.addConstr(z >= gp.quicksum(s2[k] * x[k] for k in range(n-1)) + constant_g)
@@ -95,7 +106,7 @@ class DCASolver:
 
             LB = model.objVal  # Lower bound as optimal value
             x_new = np.array([x[k].x for k in range(n-1)])  # Get optimal solution for x
-            self.evaluated_permutation.append(str(np.argsort(-x_new).tolist())) # save for exact pricing
+            # self.evaluated_permutation.append(str(np.argsort(-x_new).tolist())) # save for exact pricing
             time1 = time.time()
             g_new, s_new = self.g(x_new)
             time2 = time.time()
@@ -118,7 +129,6 @@ class DCASolver:
         n = d.n
         ndata = d.ndata
         i = self.i
-        lambda_c = self.duals[n:]
 
         if len(self.K[i])<50: # can tune this to control #candidates
             x = np.random.rand(n)
@@ -126,6 +136,18 @@ class DCASolver:
         else:
             x = self.init_pattern
         x = np.delete(x, i)
+        if self.obl_edge is not None and i in self.obl_edge.keys():
+            for j in self.obl_edge[i]:
+                if j > i:
+                    x[j-1] = 1
+                else:
+                    x[j] = 1
+        if self.forb_edge is not None and i in self.forb_edge.keys():
+            for j in self.forb_edge[i]:
+                if j > i:
+                    x[j-1] = 0
+                if j < i:
+                    x[j] = 0
 
         iter = 0
         reserved_data = None
@@ -146,11 +168,6 @@ class DCASolver:
             cost_x = self.g(new_x)[0] - self.h(new_x)[0]
             time2 = time.time()
             self.evaluation_time += time2 - time1
-            # if self.data_type=='C':
-            #     obj_x = cost_x * ndata/2 + (np.log(2*np.pi) + 1) * ndata/2 - duals[i]
-            # else:
-            #     obj_x = cost_x * ndata - duals[i]
-            # if obj_x < err1:
             self.K[i] = np.vstack((self.K[i], np.insert(new_x, i, 0)))
 
             time1 = time.time()
@@ -168,54 +185,19 @@ class DCASolver:
         x[np.where(x <= 0.5)] = 0
         time1 = time.time()
         cost_x = self.g(x)[0] - self.h(x)[0]
-        # print(cost_x)
         # print(x)
         time2 = time.time()
         self.evaluation_time += time2 - time1
+        # dual_for_Xx_constr = np.array([self.duals[n+len(self.C_set):]])
+        # dual_for_Xx_constr = dual_for_Xx_constr.reshape((n, n))
+        # print(dual_for_Xx_constr)
         if self.data_type=='C':
             obj_x = cost_x * ndata/2 + (np.log(2*np.pi) + 1) * ndata/2 - self.duals[i]
-            # print(obj_x)
         else:
             obj_x = cost_x * ndata - self.duals[i]
+        # obj_x = obj_x + np.sum(dual_for_Xx_constr[i,:])
 
         
         x = np.insert(x, i, 0)
-        # J = np.where(x>0.5)[0].tolist()
-        # J, _ = self.prune(i, J, self.cost_obj(d, J, i))
-        # x = np.zeros(n)
-        # x[J] = 1
-        # x[np.where(x > 0.5)] = 1
-        # x[np.where(x <= 0.5)] = 0
         self.K[i] = np.vstack((self.K[i], x))
-        # print(x)
-        return self.K, x, obj_x, self.evaluation_time, self.evaluated_permutation
-    
-    # def prune(self, i, admited_J, current_best_cost): # locally search for optimal substructure
-    #     d = self.data
-    #     J = admited_J
-    #     if len(J)==0:
-    #         return admited_J, current_best_cost
-    #     for j in J:
-    #         pruned_J = J.copy()
-    #         pruned_J.remove(j) # prune locally
-    #         if str(i)+str(pruned_J) in self.prune_dict.keys():
-    #             pruned_cost = self.prune_dict[str(i)+str(pruned_J)]
-    #         else:
-    #             pruned_cost = self.cost_obj(d, pruned_J, i)
-    #             self.prune_dict[str(i)+str(pruned_J)] = pruned_cost
-    #         if pruned_cost < current_best_cost: # have improvement
-    #             # update by recursion
-    #             admited_J, current_best_cost = self.prune(i, pruned_J, pruned_cost)
-    #     return admited_J, current_best_cost
-    
-    # def cost_obj(self, d, J, i): # local cost
-    #     n = d.n
-    #     ndata = d.ndata
-    #     data_type = d.data_type
-    #     if data_type == 'C':
-    #         cost = continuous_scores.cost
-    #         local_cost_obj = np.log(cost(self.data, J, i)) * ndata / 2 + (1 + np.log(2 * np.pi)) * ndata / 2 + self.regu_Lambda * len(J)
-    #     else:
-    #         cost = discrete_scores.cost
-    #         local_cost_obj = cost(self.data, J, i) * ndata + self.regu_Lambda*(self.data.arity[i]-1)*math.prod([self.data.arity[j] for j in J])
-    #     return local_cost_obj
+        return self.K, x, obj_x, self.evaluation_time

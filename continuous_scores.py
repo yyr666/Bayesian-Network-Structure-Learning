@@ -58,9 +58,9 @@ def G(d, J, i, C_set, lambda_c, regu_Lambda):
             for j in J:
                 if j in C: 
                     add = 1 # there is intersection between J and C
-            val += add * lambda_c[c_index] / ndata
+            val += add * lambda_c[c_index] *2 / ndata
     # regularize term
-    val += regu_Lambda * len(J) / ndata
+    val += regu_Lambda * len(J) *2 / ndata
     return val
 
 def H(d, J):
@@ -77,10 +77,12 @@ def H(d, J):
         val = ldet_dict[str(sorted(J))]
     return val
 
-def g(d, x, i, C_set, lambda_c, regu_Lambda):
+def g(d, x, i, C_set, lambda_c, lambda_Xx, regu_Lambda):
     global ldet_dict
+    lambda_Xx = np.array([lambda_Xx]).reshape(d.n,d.n)
+
     sigma = np.argsort(-x).tolist()
-    s = quick_subgrad_1(d, i, sigma, regu_Lambda) + quick_subgrad_2(d, i, sigma, C_set, lambda_c)
+    s = quick_subgrad_1(d, i, sigma, regu_Lambda) + quick_subgrad_2(d, i, sigma, C_set, lambda_c, lambda_Xx)
     return np.dot(x, s)+ldet_dict[str([i])], s
     # return np.dot(x, s)+np.log(np.var(d.data[:, i])), s
 
@@ -117,7 +119,7 @@ def quick_subgrad_1(d, i, sigma_origin, regu_Lambda): # g with log determinant a
         prev = current
     return s1 # subgrad_1 for g
 
-def quick_subgrad_2(d, i, sigma_origin, C_set, lambda_c): # g with lambda_c
+def quick_subgrad_2(d, i, sigma_origin, C_set, lambda_c, lambda_Xx): # g with lambda_c
     n = d.n
     ndata = d.ndata
     sigma = sigma_origin.copy()
@@ -137,9 +139,9 @@ def quick_subgrad_2(d, i, sigma_origin, C_set, lambda_c): # g with lambda_c
                         add = 1
                 current += add * lambda_c[c_index]* 2/ndata
         if sigma[k-1] > i:
-            s2[sigma[k-1]-1] = current - prev
+            s2[sigma[k-1]-1] = current - prev + lambda_Xx[i,sigma[k-1]]*2/ndata
         else:
-            s2[sigma[k-1]] = current - prev
+            s2[sigma[k-1]] = current - prev + lambda_Xx[i,sigma[k-1]]*2/ndata
         prev = current
     return s2
 
@@ -154,7 +156,14 @@ def h(d, x, i):
 
     permuted_data = d.data[:, sigma] # permuted data_J
     cov = np.cov(permuted_data.T)* (ndata-1)/ndata
+    # try:
     diag_L = np.diag(np.linalg.cholesky(cov)) # the lower triangular matrix
+    # except:
+    #     print('------------')
+    #     print(cov.shape)
+    #     print(sigma)
+    #     print(np.linalg.det(cov))
+    #     exit()
 
     y = np.zeros(n-1) # subgradient for H
     prev = 0 # when J empty
@@ -171,33 +180,42 @@ def h(d, x, i):
         prev = current
     return np.dot(x, y), y
 
-def linear_subgrad(d, i):
+def linear_subgrad(d, i): 
+    # sl, the linear term added for monotonize H(J)
+    # sl[j] = H(N-{j}) - H(N)
     global ldet_dict
     data = d.data
     ndata = d.ndata
     n = d.n
-    data = np.delete(data,i,1)
-    N = list(range(n-1)) # ground set
+    # data = np.delete(data,i,1)
+    N = list(range(n)) # ground set
+    N.remove(i)
     
     # H_N = np.log(np.linalg.det(np.cov(data.T)* (ndata-1)/ndata))
     H_N = ldet_dict[str(N)]
 
     subgrad = np.zeros(n-1)
-    for j in list(range(n-1)):
-        Nj = N.copy() # N - {j} for j in J
-        Nj.remove(j)
-        if str(Nj) not in ldet_dict.keys():
-            ldet_dict[str(Nj)] = np.log(np.linalg.det(np.cov(data[:, Nj].T)* (ndata-1)/ndata))
-        subgrad[j] = ldet_dict[str(Nj)] - H_N
+    for j in list(range(n)):
+        if j != i:
+            Nj = N.copy() # N - {j} for j in J
+            Nj.remove(j)
+            if str(Nj) not in ldet_dict.keys():
+                ldet_dict[str(Nj)] = np.log(np.linalg.det(np.cov(data[:, Nj].T)* (ndata-1)/ndata))
+            if j < i:
+                subgrad[j] = ldet_dict[str(Nj)] - H_N
+            else:
+                subgrad[j-1] = ldet_dict[str(Nj)] - H_N
     return subgrad
 
 def h_linear(d, x, i):
+    # hl = h(x) + sl*x
     global ldet_dict
     func_val, func_subgrad = h(d, x, i)
     sl = linear_subgrad(d, i)
-    return func_val + np.dot(sl.T, x), func_subgrad+sl
+    return func_val + np.dot(sl.T, x), func_subgrad+sl # function value and subgrad
 
 def rho(d, x, i, j):
+    # rho(S) = hl(S U {j}) - hl(S)
     global ldet_dict
     xj = x.copy()
     xj[j] = 1 # S union j
