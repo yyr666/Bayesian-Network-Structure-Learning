@@ -1,6 +1,7 @@
 import numpy as np
 import time
 import copy
+import sys
 
 from master_problem import MasterProblem
 from dca_solver import DCASolver
@@ -57,14 +58,6 @@ class Branch_and_Price:
         n = self.data.n
         obl_edge = node.obligatory_parent
         forb_edge = node.forbid_parent
-        print('Obligatory edges')
-        self.f.write('Obligatory edges\n')
-        print(obl_edge)
-        self.f.write(str(obl_edge)+'\n')
-        print('Forbidden edges')
-        self.f.write('Forbidden edges\n')
-        print(forb_edge)
-        self.f.write(str(forb_edge)+'\n')
 
         print('Start Column Generation')
         self.f.write('Start Column Generation\n')
@@ -101,21 +94,12 @@ class Branch_and_Price:
 
                 if exact: # exact pricing
                     print('exact pricing for node ', i)
-                    # if i==1:
-                    #     print(init_pattern)
-                    #     x = np.delete(init_pattern, i)
-                    #     g = continuous_scores.g(self.data, x, i, self.C_set, 
-                    #                             duals[n:n+len(self.C_set)], duals[n+len(self.C_set):],
-                    #                             self.regu_Lambda
-                    #                             )[0]
-                    #     h = continuous_scores.h(self.data, x, i)[0]
-                    #     print((g-h)* self.data.ndata/2 + (np.log(2*np.pi) + 1) * self.data.ndata/2 - duals[i])
-                    #     exit()
                     exactsolver = ExactPricingSolver(self.data, self.K, i,
                                                         init_pattern, duals, self.C_set,
                                                         1e6, 1e-6, self.regu_Lambda,
                                                         obl_edge, forb_edge)
                     self.K, _, pricing_obj, _ = exactsolver.solve()
+                    self.f.write("Exact pricing for node "+str(i)+' , obj '+str(pricing_obj)+'\n')
 
                 else: # heuristic (DCA) pricing
                     print('heuristic pricing for node ', i)
@@ -123,13 +107,14 @@ class Branch_and_Price:
                                     self.K, i, init_pattern, duals, self.C_set, 1e5, 1e5, 1e-6, 1e-4, self.regu_Lambda, 
                                     obl_edge, forb_edge)
                     self.K, _, pricing_obj, _ = dcasolver.solve()
+                    self.f.write("Heuristic pricing for node "+str(i)+' , obj '+str(pricing_obj)+'\n')
 
                 # ensure no repeat patterns, while preserve the order
                 unique_indices = np.unique(self.K[i],axis=0,return_index=True)[1] # avoid repetition
                 self.K[i] = self.K[i][np.sort(unique_indices)]
 
                 print("Pricing Objective ", pricing_obj)
-                self.f.write("Pricing Objective "+str(pricing_obj)+'\n')
+                
                 
                 if pricing_obj >= -self.epsilon:
                     rc_negative[i] = False # any node has negative reduced cost
@@ -213,12 +198,20 @@ class Branch_and_Price:
     def solve_node(self, node, complete_solved): # self: current branch and price instance
         # solve the current node，and decide whether prune it or add into list
         n = self.data.n
+        print('Obligatory edges')
+        self.f.write('Obligatory edges\n')
+        print(node.obligatory_parent)
+        self.f.write(str(node.obligatory_parent)+'\n')
+        print('Forbidden edges')
+        self.f.write('Forbidden edges\n')
+        print(node.forbid_parent)
+        self.f.write(str(node.forbid_parent)+'\n')
         if complete_solved:
             while True:
                 new_column_found = self.column_generation(node, True)
                 new_cluster_found = self.row_generation(node)
                 if (not new_column_found) and (not new_cluster_found):
-                    self.LB = max(self.LB, node.val)
+                    # self.LB = max(self.LB, node.val)
                     break
         else:
             _ = self.column_generation(node, False)
@@ -248,8 +241,7 @@ class Branch_and_Price:
                 self.f.write('Node is added to the splitting list.\n')
                 print('Currently Node List has ', len(self.node_list), ' elements.')
                 self.f.write('Currently Node List has '+str(len(self.node_list))+' elements.\n')
-        print('-------------------------------')
-        self.f.write('--------------------------\n')
+        
         self.node_count += 1
         if self.node_count % 10 == 0:
             print('Have solved ', self.node_count, ' nodes.')
@@ -269,7 +261,14 @@ class Branch_and_Price:
             desc = copy.deepcopy(current_node.descendants)
             next_node = Node(obl, forb, desc) # copy the node
             next_node.forbid_parent[i].add(j)
+            time_solvenode_1 = time.time()
             self.solve_node(next_node, True)
+            time_solvenode_2 = time.time()
+            print('Node Solved using ', time_solvenode_2-time_solvenode_1, ' seconds.')
+            self.f.write('Node Solved using ' + str(time_solvenode_2-time_solvenode_1)+' seconds.\n')
+            print('-------------------------------')
+            self.f.write('--------------------------\n')
+            # lb1 = next_node.val
             # fix an obligatory
             print('Solve node for forcing edge ', i, '<-', j)
             self.f.write('Solve node for forcing edge '+str(i)+'<-'+str(j)+'\n')
@@ -281,6 +280,12 @@ class Branch_and_Price:
             next_node.descendants[j].add(i)
             next_node.set_hierarchy(i, j) # i (and its descendant) cannot be j's parent
             self.solve_node(next_node, True)
+            self.f.write('Node Solved using ' + str(time_solvenode_2-time_solvenode_1)+' seconds.\n')
+            # lb2 = next_node.val
+            # if self.LB < min(lb1, lb2):
+            #     self.LB = min(lb1, lb2)
+            #     print('Update LB to ', self.LB)
+            #     self.f.write('Update LB to '+str(self.LB)+'\n')
 
 
     def solve(self):
@@ -307,6 +312,7 @@ class Branch_and_Price:
         for i in range(self.data.n):
             root_node.forbid_parent[i].add(i)
         self.solve_node(root_node, True)
+        self.LB = root_node.val
         time2 = time.time()
         print('Get an LB: ', self.LB)
         self.f.write('Solve root node use ' + str(time2-time1) + 'seconds.\n')
@@ -319,16 +325,23 @@ class Branch_and_Price:
                 if node.val < best_LB:
                     best_node = node
                     best_LB = node.val
+            if best_LB < self.LB - self.epsilon:
+                print(self.LB, best_LB)
+                exit()
+            else:
+                self.LB = best_LB
             print('Select node with LP bound ', best_LB)
             self.split_node(best_node)
             self.node_list.remove(best_node)
             del best_node
             print('UB and LB: ', self.UB, self.LB)
+            self.f.write('UB and LB: '+str(self.UB)+' '+str(self.LB)+'\n')
             
         print('Branch and price solved!')
+        self.f.write('Branch and price solved!\n')
         # print(self.incumbent_sol)
         # print(self.UB)
-        return self.incumbent_sol, self.UB
+        return self.incumbent_sol, self.UB, self.K, self.f
 
 ## Problem: hard to obtain an integer solution
 ## UB and LB not update, the best bound search found some bound between
