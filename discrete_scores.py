@@ -30,6 +30,10 @@ def cost(d, J, i):
     return entropy_dict[str(sorted(iJ))] - entropy_dict[str(sorted(J))]
 
 def G(d, J, i, C_set, lambda_c):
+    """
+    Calculate the G component (convex part) of the score for DCA.
+    Includes entropy and cluster penalties.
+    """
     global entropy_dict
     # J = J.tolist()
     ndata = d.ndata
@@ -61,6 +65,10 @@ def G(d, J, i, C_set, lambda_c):
     return val
 
 def H(d, J, i, regu_Lambda):
+    """
+    Calculate the H component (concave part) of the score for DCA.
+    Includes entropy of parent set and regularization term (BIC penalty).
+    """
     global entropy_dict
     # J = J.tolist()
     ndata = d.ndata
@@ -79,12 +87,18 @@ def H(d, J, i, regu_Lambda):
 
 
 def g(d, x, i, C_set, lambda_c):
+    """
+    Calculate the subgradient of G at point x.
+    """
     global entropy_dict
     sigma = np.argsort(-x).tolist()
     s = quick_subgrad_1(d, i, sigma) + quick_subgrad_2(d, i, sigma, C_set, lambda_c)
     return np.dot(x, s)+entropy_dict[str([i])], s
 
 def quick_subgrad_1(d, i, sigma_origin):
+    """
+    Helper to calculate subgradient for the entropy part of G.
+    """
     global entropy_dict
     n = d.n
     ndata = d.ndata
@@ -119,6 +133,9 @@ def quick_subgrad_1(d, i, sigma_origin):
     return s1
 
 def quick_subgrad_2(d, i, sigma_origin, C_set, lambda_c):
+    """
+    Helper to calculate subgradient for the cluster penalty part of G.
+    """
     n = d.n
     ndata = d.ndata
     sigma = sigma_origin.copy()
@@ -145,6 +162,9 @@ def quick_subgrad_2(d, i, sigma_origin, C_set, lambda_c):
     return s2
 
 def h(d, x, i, regu_Lambda):
+    """
+    Calculate the subgradient of H at point x.
+    """
     global entropy_dict
     n = d.n
     ndata = d.ndata
@@ -184,6 +204,9 @@ def h(d, x, i, regu_Lambda):
     return np.dot(y, x) - regu_Lambda/ndata*(d.arity[i]-1), y
 
 def linear_subgrad(d, i, regu_Lambda):
+    """
+    Calculate the linear term added to monotonize H(J) for discrete data.
+    """
     global entropy_dict
     data = d.data
     ndata = d.ndata
@@ -219,15 +242,24 @@ def linear_subgrad(d, i, regu_Lambda):
     return subgrad
 
 def h_linear(d, x, i):
+    # hl = h(x) + sl*x
+    """
+    Calculate the linearized version of H: hl = h(x) + sl*x.
+    """
     global entropy_dict
     func_val, func_subgrad = h(d, x, i)
     sl = linear_subgrad(d, i)
     return func_val + np.dot(sl.T, x), func_subgrad+sl
 
 def rho(d, x, i, j):
+    """
+    Calculate the discrete derivative (gain) of h_linear when adding an element j to the set defined by x.
+    rho_j(S) = hl(S U {j}) - hl(S)
+    """
     global entropy_dict
     xj = x.copy()
     xj[j] = 1 # S union j
     return h_linear(d, xj, i)[0] - h_linear(d, x, i)[0]
+
 
 

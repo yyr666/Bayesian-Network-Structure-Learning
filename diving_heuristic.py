@@ -4,7 +4,6 @@ from master_problem import MasterProblem
 from dca_solver import DCASolver
 from separation_problem import SeparationProblem
 from utils import initialize_K
-from local_search import local_search
 from Exact_pricing import ExactPricingSolver
 
 
@@ -17,7 +16,7 @@ class DivingHeuristic:
         self.K = None # represent the set of candidate parent sets
         self.C_set = [] # cluster set
         self.save_path_1 = save_path + '.txt' # for saving algorithm outputs
-        self.save_path_2 = save_path + '_diving_GurobiLog.txt' # for saving Gurobi outputs
+        # self.save_path_2 = save_path + '_diving_GurobiLog.txt' # for saving Gurobi outputs
         self.evaluation_time = 0
         self.separation_time = 0
         self.pricing_time = 0
@@ -33,8 +32,8 @@ class DivingHeuristic:
         self.K = initialize_K(d) # initialize the candidate parent sets
         pricing_err = 1e-3 # for determining negative reduced cost
         # clean the log file
-        with open(self.save_path_2, 'w') as f2:
-            pass
+        # with open(self.save_path_2, 'w') as f2:
+            # pass
 
         node_fixed = {} # {i: [0,1,0,0]} means choosing the second pattern for i
         fixed_length = 0 # how many nodes have fixed
@@ -54,7 +53,7 @@ class DivingHeuristic:
             while True:
                 # solve master problem
                 mp = MasterProblem(d, self.K, self.C_set, regu_Lambda, 
-                                   self.save_path_2, node_fixed, None, None)
+                                   None, node_fixed, None, None)
                 master_model, X, x = mp.solve()
                 sol_X = [np.array([var.X for var in var_list]) for var_list in X]
 
@@ -103,7 +102,7 @@ class DivingHeuristic:
             print('***********begin separation***********')
             while True:
                 
-                mp = MasterProblem(d,self.K,self.C_set,regu_Lambda, self.save_path_2, 
+                mp = MasterProblem(d,self.K,self.C_set,regu_Lambda, None, 
                                    node_fixed, None, None)
                 master_model, X, x = mp.solve()
                 sol_X = [np.array([var.X for var in var_list]) for var_list in X]
@@ -138,20 +137,8 @@ class DivingHeuristic:
             fixed_length = len(node_fixed.keys())
             if fixed_length==n:
                 break
-        
-        # # After the diving iterations
-        # self.graph = np.zeros((n, n))
-        # for i in range(n):
-        #     xi = node_fixed[i] # the choice vector
-        #     chosen_index = np.where(xi==1)[0][0]
-        #     self.graph[i, :] = self.K[i][chosen_index, :]
-            
-        # self.BIC_score = -obj # calculate BIC score from objective
-        # if self.data_type=='C':
-        #     self.BIC_score -= n*np.log(ndata)
-        # f = self.print_result()
-        # return self.graph, f
-        return self.K, self.C_set, obj
+
+        return self.K, self.C_set, obj, sol_X
         
         
     

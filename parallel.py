@@ -18,9 +18,10 @@ def write_excuted_task(filename, task_number):
 
 def main():
     data_type = 'C'
-    n_ls = [20, 25]
-    N_ls = [5000, 20000]
-    d_ls = [0.5, 1, 1.5, 2]
+    n_ls = [15] # 20, 25
+    N_ls = [5000] # 20000
+    d_ls = [0.5] # 1, 1.5, 2
+    id_ls = list(range(10))
 
     file_dir = "/home/yryang/Bayesian_Network/my_bn/"
     if not os.path.exists(file_dir+'count.txt'):
@@ -31,7 +32,7 @@ def main():
     for n in n_ls:
         for N in N_ls:
             for d in d_ls:
-                for data_index in range(10):
+                for data_index in id_ls:
                     if str((n, N, d, data_index)) not in read_excuted_tasks(count_file):
                         write_excuted_task(count_file, str((n, N, d, data_index)))
                         print(f"Running Task {(n, N, d, data_index)}")

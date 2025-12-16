@@ -5,8 +5,10 @@ Use Cholesky decomposition to calculate the cost function for continuous data
 '''
 
 
-ldet_dict = {}
-
+ldet_dict = {} # Cache for log-determinant values
+evaluated_permutation = {} # dictionary, key: permutation without i; value: s1
+evaluated_hl = {}
+evaluated_rho = {} # dictionary, key: (i, x); value: rho function
 
 def cost(d, J, i):
     global ldet_dict
@@ -35,6 +37,10 @@ def cost(d, J, i):
     return ldet_dict[str(sorted(iJ))] - ldet_dict[str(sorted(J))]
 
 def G(d, J, i, C_set, lambda_c, regu_Lambda):
+    """
+    Calculate the G component (convex part) of the score for DCA.
+    Includes log-determinant, cluster penalty, and regularization.
+    """
     global ldet_dict
     # J = J.tolist()
     ndata = d.ndata
@@ -64,6 +70,10 @@ def G(d, J, i, C_set, lambda_c, regu_Lambda):
     return val
 
 def H(d, J):
+    """
+    Calculate the H component (concave part) of the score for DCA.
+    Includes the log-determinant of the covariance of the parent set J.
+    """
     global ldet_dict
     # J = J.tolist()
     ndata = d.ndata
@@ -78,22 +88,33 @@ def H(d, J):
     return val
 
 def g(d, x, i, C_set, lambda_c, lambda_Xx, regu_Lambda):
-    global ldet_dict
-    lambda_Xx = np.array([lambda_Xx]).reshape(d.n,d.n)
-
-    sigma = np.argsort(-x).tolist()
-    s = quick_subgrad_1(d, i, sigma, regu_Lambda) + quick_subgrad_2(d, i, sigma, C_set, lambda_c, lambda_Xx)
-    return np.dot(x, s)+ldet_dict[str([i])], s
-    # return np.dot(x, s)+np.log(np.var(d.data[:, i])), s
-
-def quick_subgrad_1(d, i, sigma_origin, regu_Lambda): # g with log determinant and regularize
-    global ldet_dict
+    """
+    Calculate the subgradient of G at point x.
+    Uses Lovasz extension/submodular polyhedron properties.
+    """
+    global ldet_dict, evaluated_permutation
     n = d.n
-    ndata = d.ndata
-    sigma = sigma_origin.copy()
+    sigma = np.argsort(-x).tolist()
     for k in range(n-1):
         if sigma[k] >= i:
             sigma[k] += 1 # since previous index was count without i
+    if str(sigma) in evaluated_permutation.keys():
+        s1 = evaluated_permutation[str(sigma)]
+    else:
+        s1 = quick_subgrad_1(d, i, sigma, regu_Lambda)
+        evaluated_permutation[str(sigma)] = s1
+    s2 = quick_subgrad_2(d, i, sigma, C_set, lambda_c, lambda_Xx)
+    s = s1 + s2
+    return np.dot(x, s)+ldet_dict[str([i])], s
+    # return np.dot(x, s)+np.log(np.var(d.data[:, i])), s
+
+def quick_subgrad_1(d, i, sigma, regu_Lambda): # g with log determinant and regularize
+    """
+    Helper to calculate subgradient for the log-determinant part of G using Cholesky decomposition.
+    """
+    global ldet_dict
+    n = d.n
+    ndata = d.ndata
     sigma_full = np.insert(sigma,0,i).tolist() # index iJ
 
     permuted_data = d.data[:, sigma_full] # permuted data_iJ
@@ -119,13 +140,13 @@ def quick_subgrad_1(d, i, sigma_origin, regu_Lambda): # g with log determinant a
         prev = current
     return s1 # subgrad_1 for g
 
-def quick_subgrad_2(d, i, sigma_origin, C_set, lambda_c, lambda_Xx): # g with lambda_c
+def quick_subgrad_2(d, i, sigma, C_set, lambda_c, lambda_Xx): # g with lambda_c
+    """
+    Helper to calculate subgradient for the cluster penalty and fixed edges part of G.
+    """
     n = d.n
     ndata = d.ndata
-    sigma = sigma_origin.copy()
-    for k in range(n-1):
-        if sigma[k] >= i:
-            sigma[k] += 1
+    lambda_Xx = np.array([lambda_Xx]).reshape(d.n,d.n)
     prev = 0 # when J empty
     s2 = np.zeros(n-1)
     for k in range(1, n):
@@ -146,6 +167,9 @@ def quick_subgrad_2(d, i, sigma_origin, C_set, lambda_c, lambda_Xx): # g with la
     return s2
 
 def h(d, x, i):
+    """
+    Calculate the subgradient of H at point x.
+    """
     global ldet_dict
     n = d.n
     ndata = d.ndata
@@ -156,14 +180,7 @@ def h(d, x, i):
 
     permuted_data = d.data[:, sigma] # permuted data_J
     cov = np.cov(permuted_data.T)* (ndata-1)/ndata
-    # try:
     diag_L = np.diag(np.linalg.cholesky(cov)) # the lower triangular matrix
-    # except:
-    #     print('------------')
-    #     print(cov.shape)
-    #     print(sigma)
-    #     print(np.linalg.det(cov))
-    #     exit()
 
     y = np.zeros(n-1) # subgradient for H
     prev = 0 # when J empty
@@ -183,6 +200,10 @@ def h(d, x, i):
 def linear_subgrad(d, i): 
     # sl, the linear term added for monotonize H(J)
     # sl[j] = H(N-{j}) - H(N)
+    """
+    Calculate the linear term added to monotonize H(J).
+    sl[j] = H(N-{j}) - H(N)
+    """
     global ldet_dict
     data = d.data
     ndata = d.ndata
@@ -209,17 +230,36 @@ def linear_subgrad(d, i):
 
 def h_linear(d, x, i):
     # hl = h(x) + sl*x
-    global ldet_dict
+    """
+    Calculate the linearized version of H: hl = h(x) + sl*x.
+    This makes H monotonically non-decreasing.
+    """
+    global ldet_dict, evaluated_hl
+    if str((i, list(x))) in evaluated_hl.keys():
+        return evaluated_hl[str((i, list(x)))]
     func_val, func_subgrad = h(d, x, i)
     sl = linear_subgrad(d, i)
-    return func_val + np.dot(sl.T, x), func_subgrad+sl # function value and subgrad
+    res = func_val + np.dot(sl.T, x)
+    evaluated_hl[str((i, list(x)))] = res
+    return res
 
-def rho(d, x, i, j):
+def rho(d, x, i):
+    """
+    Calculate the discrete derivative (gain) of h_linear when adding an element j to the set defined by x.
+    rho_j(S) = hl(S U {j}) - hl(S)
+    """
+    global ldet_dict, evaluated_rho
+    if str((i, list(x))) in evaluated_rho.keys():
+        return evaluated_rho[str((i, list(x)))]
     # rho(S) = hl(S U {j}) - hl(S)
-    global ldet_dict
-    xj = x.copy()
-    xj[j] = 1 # S union j
-    return h_linear(d, xj, i)[0] - h_linear(d, x, i)[0]
+    n = len(x)+1
+    rho = np.zeros(n-1)
+    for j in range(n-1):
+        xj = x.copy()
+        xj[j] = 1 # S union j
+        rho[j] = h_linear(d, xj, i) - h_linear(d, x, i)
+    evaluated_rho[str((i, list(x)))] = rho
+    return rho
 
 
 
