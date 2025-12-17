@@ -1,0 +1,1642 @@
+
+Gurobi 12.0.1 (linux64) logging started Tue Dec 16 16:21:27 2025
+
+Set parameter LogFile to value "/home/yryang/Bayesian_Network/my_bn/Result/BnP_15_5000_0.5_7_Exact_Pricing_Log.txt"
+Set parameter Threads to value 1
+Set parameter LazyConstraints to value 1
+Set parameter FeasibilityTol to value 1e-09
+Set parameter OptimalityTol to value 1e-09
+Set parameter MIPGap to value 1e-09
+Gurobi Optimizer version 12.0.1 build v12.0.1rc0 (linux64 - "Ubuntu 22.04.5 LTS")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8575C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 1 threads
+
+Non-default parameters:
+FeasibilityTol  1e-09
+MIPGap  1e-09
+OptimalityTol  1e-09
+LogToConsole  0
+Threads  1
+LazyConstraints  1
+
+Optimize a model with 4 rows, 16 columns and 59 nonzeros
+Model fingerprint: 0xf967c90f
+Variable types: 2 continuous, 14 integer (14 binary)
+Coefficient statistics:
+  Matrix range     [7e-04, 2e+00]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [2e-01, 2e+00]
+Found heuristic solution: objective -0.2340354
+Presolve time: 0.00s
+Presolved: 4 rows, 16 columns, 59 nonzeros
+Variable types: 2 continuous, 14 integer (14 binary)
+
+Root relaxation: objective -1.429678e+00, 5 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0   -1.42968    0    2   -0.23404   -1.42968   511%     -    0s
+H    0     0                      -0.4288046   -1.42968   233%     -    0s
+H    0     0                      -0.4315210   -1.42968   231%     -    0s
+     0     0     cutoff    0        -0.43152   -0.43152  0.00%     -    0s
+
+Explored 1 nodes (8 simplex iterations) in 0.00 seconds (0.00 work units)
+Thread count was 1 (of 192 available processors)
+
+Solution count 3: -0.431521 -0.428805 -0.234035 
+
+Optimal solution found (tolerance 1.00e-09)
+Best objective -4.315209768979e-01, best bound -4.315209768979e-01, gap 0.0000%
+Gurobi Optimizer version 12.0.1 build v12.0.1rc0 (linux64 - "Ubuntu 22.04.5 LTS")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8575C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 1 threads
+
+Non-default parameters:
+FeasibilityTol  1e-09
+MIPGap  1e-09
+OptimalityTol  1e-09
+LogToConsole  0
+Threads  1
+LazyConstraints  1
+
+Optimize a model with 6 rows, 16 columns and 88 nonzeros
+Model fingerprint: 0x2bcaa82d
+Variable types: 2 continuous, 14 integer (14 binary)
+Coefficient statistics:
+  Matrix range     [7e-04, 2e+00]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [2e-01, 2e+00]
+
+MIP start from previous solve did not produce a new incumbent solution
+
+Found heuristic solution: objective 2.000000e+08
+Presolve removed 2 rows and 0 columns
+Presolve time: 0.00s
+Presolved: 4 rows, 16 columns, 59 nonzeros
+Variable types: 2 continuous, 14 integer (14 binary)
+
+Root relaxation: objective -1.429678e+00, 7 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0   -1.42968    0    2 2.0000e+08   -1.42968   100%     -    0s
+H    0     0                       1.7784552   -1.42968   180%     -    0s
+H    0     0                      -0.2340354   -1.42968   511%     -    0s
+     0     0   -1.33497    0    4   -0.23404   -1.33497   470%     -    0s
+     0     0   -0.53496    0    2   -0.23404   -0.53496   129%     -    0s
+H    0     0                      -0.2340354   -0.53496   129%     -    0s
+     0     0   -0.53469    0    3   -0.23404   -0.53469   128%     -    0s
+     0     2   -0.49973    0    3   -0.23404   -0.49973   114%     -    0s
+
+Cutting planes:
+  Cover: 1
+  MIR: 5
+  Lazy constraints: 28
+
+Explored 22 nodes (147 simplex iterations) in 0.10 seconds (0.01 work units)
+Thread count was 1 (of 192 available processors)
+
+Solution count 1: -0.234035 
+
+Optimal solution found (tolerance 1.00e-09)
+Best objective -2.340353704016e-01, best bound -2.340353704016e-01, gap 0.0000%
+
+User-callback calls 274, time in user-callback 0.08 sec
+
+Gurobi 12.0.1 (linux64) logging started Tue Dec 16 16:21:27 2025
+
+Set parameter LogFile to value "/home/yryang/Bayesian_Network/my_bn/Result/BnP_15_5000_0.5_7_Exact_Pricing_Log.txt"
+Set parameter Threads to value 1
+Set parameter LazyConstraints to value 1
+Set parameter FeasibilityTol to value 1e-09
+Set parameter OptimalityTol to value 1e-09
+Set parameter MIPGap to value 1e-09
+Gurobi Optimizer version 12.0.1 build v12.0.1rc0 (linux64 - "Ubuntu 22.04.5 LTS")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8575C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 1 threads
+
+Non-default parameters:
+FeasibilityTol  1e-09
+MIPGap  1e-09
+OptimalityTol  1e-09
+LogToConsole  0
+Threads  1
+LazyConstraints  1
+
+Optimize a model with 4 rows, 16 columns and 60 nonzeros
+Model fingerprint: 0x51212e69
+Variable types: 2 continuous, 14 integer (14 binary)
+Coefficient statistics:
+  Matrix range     [1e-03, 2e+00]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [2e-01, 2e-01]
+Found heuristic solution: objective -0.1687540
+Presolve removed 2 rows and 0 columns
+Presolve time: 0.00s
+Presolved: 2 rows, 16 columns, 30 nonzeros
+Variable types: 2 continuous, 14 integer (14 binary)
+
+Root relaxation: objective -2.966148e+00, 2 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+*    0     0               0      -2.9661480   -2.96615  0.00%     -    0s
+
+Explored 1 nodes (2 simplex iterations) in 0.00 seconds (0.00 work units)
+Thread count was 1 (of 192 available processors)
+
+Solution count 2: -2.96615 -0.168754 
+No other solutions better than -2.96615
+
+Optimal solution found (tolerance 1.00e-09)
+Best objective -2.966147956916e+00, best bound -2.966147956916e+00, gap 0.0000%
+Gurobi Optimizer version 12.0.1 build v12.0.1rc0 (linux64 - "Ubuntu 22.04.5 LTS")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8575C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 1 threads
+
+Non-default parameters:
+FeasibilityTol  1e-09
+MIPGap  1e-09
+OptimalityTol  1e-09
+LogToConsole  0
+Threads  1
+LazyConstraints  1
+
+Optimize a model with 8 rows, 16 columns and 120 nonzeros
+Model fingerprint: 0xeaf51580
+Variable types: 2 continuous, 14 integer (14 binary)
+Coefficient statistics:
+  Matrix range     [7e-04, 2e+00]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [2e-01, 2e-01]
+
+MIP start from previous solve did not produce a new incumbent solution
+
+Presolve removed 4 rows and 0 columns
+Presolve time: 0.00s
+Presolved: 4 rows, 16 columns, 60 nonzeros
+Variable types: 2 continuous, 14 integer (14 binary)
+Found heuristic solution: objective -0.1687540
+
+Root relaxation: objective -2.963759e+00, 3 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0   -2.96376    0    1   -0.16875   -2.96376  1656%     -    0s
+     0     0   -2.96351    0    1   -0.16875   -2.96351  1656%     -    0s
+     0     2   -2.96351    0    1   -0.16875   -2.96351  1656%     -    0s
+
+Cutting planes:
+  Lazy constraints: 50
+
+Explored 48 nodes (265 simplex iterations) in 0.12 seconds (0.01 work units)
+Thread count was 1 (of 192 available processors)
+
+Solution count 1: -0.168754 
+
+Optimal solution found (tolerance 1.00e-09)
+Best objective -1.687539732771e-01, best bound -1.687539732771e-01, gap 0.0000%
+
+User-callback calls 323, time in user-callback 0.10 sec
+
+Gurobi 12.0.1 (linux64) logging started Tue Dec 16 16:21:27 2025
+
+Set parameter LogFile to value "/home/yryang/Bayesian_Network/my_bn/Result/BnP_15_5000_0.5_7_Exact_Pricing_Log.txt"
+Set parameter Threads to value 1
+Set parameter LazyConstraints to value 1
+Set parameter FeasibilityTol to value 1e-09
+Set parameter OptimalityTol to value 1e-09
+Set parameter MIPGap to value 1e-09
+Gurobi Optimizer version 12.0.1 build v12.0.1rc0 (linux64 - "Ubuntu 22.04.5 LTS")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8575C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 1 threads
+
+Non-default parameters:
+FeasibilityTol  1e-09
+MIPGap  1e-09
+OptimalityTol  1e-09
+LogToConsole  0
+Threads  1
+LazyConstraints  1
+
+Optimize a model with 4 rows, 16 columns and 60 nonzeros
+Model fingerprint: 0xaf21666e
+Variable types: 2 continuous, 14 integer (14 binary)
+Coefficient statistics:
+  Matrix range     [1e-03, 2e+00]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [3e-01, 3e-01]
+Found heuristic solution: objective -0.3321968
+Presolve removed 2 rows and 0 columns
+Presolve time: 0.00s
+Presolved: 2 rows, 16 columns, 30 nonzeros
+Variable types: 2 continuous, 14 integer (14 binary)
+
+Root relaxation: objective -3.129591e+00, 2 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+*    0     0               0      -3.1295907   -3.12959  0.00%     -    0s
+
+Explored 1 nodes (2 simplex iterations) in 0.00 seconds (0.00 work units)
+Thread count was 1 (of 192 available processors)
+
+Solution count 2: -3.12959 -0.332197 
+No other solutions better than -3.12959
+
+Optimal solution found (tolerance 1.00e-09)
+Best objective -3.129590734720e+00, best bound -3.129590734720e+00, gap 0.0000%
+Gurobi Optimizer version 12.0.1 build v12.0.1rc0 (linux64 - "Ubuntu 22.04.5 LTS")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8575C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 1 threads
+
+Non-default parameters:
+FeasibilityTol  1e-09
+MIPGap  1e-09
+OptimalityTol  1e-09
+LogToConsole  0
+Threads  1
+LazyConstraints  1
+
+Optimize a model with 8 rows, 16 columns and 120 nonzeros
+Model fingerprint: 0x47eed4e5
+Variable types: 2 continuous, 14 integer (14 binary)
+Coefficient statistics:
+  Matrix range     [1e-03, 2e+00]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [3e-01, 3e-01]
+
+MIP start from previous solve did not produce a new incumbent solution
+
+Found heuristic solution: objective 2.000000e+08
+Presolve removed 4 rows and 0 columns
+Presolve time: 0.00s
+Presolved: 4 rows, 16 columns, 60 nonzeros
+Variable types: 2 continuous, 14 integer (14 binary)
+
+Root relaxation: objective -3.125623e+00, 4 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0   -3.12562    0    2 2.0000e+08   -3.12562   100%     -    0s
+H    0     0                       1.8149833   -3.12562   272%     -    0s
+H    0     0                      -0.3321968   -3.12562   841%     -    0s
+     0     0   -1.60244    0    5   -0.33220   -1.60244   382%     -    0s
+     0     0   -1.00017    0    3   -0.33220   -1.00017   201%     -    0s
+     0     0   -0.83038    0    4   -0.33220   -0.83038   150%     -    0s
+     0     0   -0.66397    0    5   -0.33220   -0.66397   100%     -    0s
+     0     0   -0.66171    0    5   -0.33220   -0.66171  99.2%     -    0s
+     0     0   -0.65905    0    5   -0.33220   -0.65905  98.4%     -    0s
+     0     0   -0.65859    0    5   -0.33220   -0.65859  98.3%     -    0s
+     0     2   -0.65205    0    5   -0.33220   -0.65205  96.3%     -    0s
+
+Cutting planes:
+  Gomory: 1
+  MIR: 9
+  RLT: 1
+  Lazy constraints: 42
+
+Explored 32 nodes (271 simplex iterations) in 0.11 seconds (0.01 work units)
+Thread count was 1 (of 192 available processors)
+
+Solution count 1: -0.332197 
+
+Optimal solution found (tolerance 1.00e-09)
+Best objective -3.321967510810e-01, best bound -3.321967510810e-01, gap 0.0000%
+
+User-callback calls 323, time in user-callback 0.08 sec
+
+Gurobi 12.0.1 (linux64) logging started Tue Dec 16 16:21:27 2025
+
+Set parameter LogFile to value "/home/yryang/Bayesian_Network/my_bn/Result/BnP_15_5000_0.5_7_Exact_Pricing_Log.txt"
+Set parameter Threads to value 1
+Set parameter LazyConstraints to value 1
+Set parameter FeasibilityTol to value 1e-09
+Set parameter OptimalityTol to value 1e-09
+Set parameter MIPGap to value 1e-09
+Gurobi Optimizer version 12.0.1 build v12.0.1rc0 (linux64 - "Ubuntu 22.04.5 LTS")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8575C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 1 threads
+
+Non-default parameters:
+FeasibilityTol  1e-09
+MIPGap  1e-09
+OptimalityTol  1e-09
+LogToConsole  0
+Threads  1
+LazyConstraints  1
+
+Optimize a model with 4 rows, 16 columns and 60 nonzeros
+Model fingerprint: 0x40a0d2ce
+Variable types: 2 continuous, 14 integer (14 binary)
+Coefficient statistics:
+  Matrix range     [1e-03, 2e+00]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [3e-02, 3e-02]
+Found heuristic solution: objective -0.0298354
+Presolve removed 2 rows and 0 columns
+Presolve time: 0.00s
+Presolved: 2 rows, 16 columns, 30 nonzeros
+Variable types: 2 continuous, 14 integer (14 binary)
+
+Root relaxation: objective -2.826352e+00, 2 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+*    0     0               0      -2.8263524   -2.82635  0.00%     -    0s
+
+Explored 1 nodes (2 simplex iterations) in 0.00 seconds (0.00 work units)
+Thread count was 1 (of 192 available processors)
+
+Solution count 2: -2.82635 -0.0298354 
+No other solutions better than -2.82635
+
+Optimal solution found (tolerance 1.00e-09)
+Best objective -2.826352402744e+00, best bound -2.826352402744e+00, gap 0.0000%
+Gurobi Optimizer version 12.0.1 build v12.0.1rc0 (linux64 - "Ubuntu 22.04.5 LTS")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8575C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 1 threads
+
+Non-default parameters:
+FeasibilityTol  1e-09
+MIPGap  1e-09
+OptimalityTol  1e-09
+LogToConsole  0
+Threads  1
+LazyConstraints  1
+
+Optimize a model with 8 rows, 16 columns and 120 nonzeros
+Model fingerprint: 0x606ce059
+Variable types: 2 continuous, 14 integer (14 binary)
+Coefficient statistics:
+  Matrix range     [2e-04, 2e+00]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [3e-02, 3e-02]
+
+MIP start from previous solve did not produce a new incumbent solution
+
+Presolve removed 4 rows and 0 columns
+Presolve time: 0.00s
+Presolved: 4 rows, 16 columns, 60 nonzeros
+Variable types: 2 continuous, 14 integer (14 binary)
+Found heuristic solution: objective -0.0298354
+
+Root relaxation: objective -2.823701e+00, 4 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0   -2.82370    0    2   -0.02984   -2.82370  9364%     -    0s
+     0     0   -2.82359    0    2   -0.02984   -2.82359  9364%     -    0s
+     0     2   -0.89371    0    4   -0.02984   -0.89371  2895%     -    0s
+
+Cutting planes:
+  Lazy constraints: 37
+
+Explored 26 nodes (133 simplex iterations) in 0.09 seconds (0.00 work units)
+Thread count was 1 (of 192 available processors)
+
+Solution count 1: -0.0298354 
+
+Optimal solution found (tolerance 1.00e-09)
+Best objective -2.983539067578e-02, best bound -2.983539067578e-02, gap 0.0000%
+
+User-callback calls 268, time in user-callback 0.08 sec
+
+Gurobi 12.0.1 (linux64) logging started Tue Dec 16 16:21:27 2025
+
+Set parameter LogFile to value "/home/yryang/Bayesian_Network/my_bn/Result/BnP_15_5000_0.5_7_Exact_Pricing_Log.txt"
+Set parameter Threads to value 1
+Set parameter LazyConstraints to value 1
+Set parameter FeasibilityTol to value 1e-09
+Set parameter OptimalityTol to value 1e-09
+Set parameter MIPGap to value 1e-09
+Gurobi Optimizer version 12.0.1 build v12.0.1rc0 (linux64 - "Ubuntu 22.04.5 LTS")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8575C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 1 threads
+
+Non-default parameters:
+FeasibilityTol  1e-09
+MIPGap  1e-09
+OptimalityTol  1e-09
+LogToConsole  0
+Threads  1
+LazyConstraints  1
+
+Optimize a model with 4 rows, 16 columns and 60 nonzeros
+Model fingerprint: 0x4dd830e0
+Variable types: 2 continuous, 14 integer (14 binary)
+Coefficient statistics:
+  Matrix range     [1e-03, 2e+00]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [3e-01, 3e-01]
+Found heuristic solution: objective 2.000000e+08
+Presolve removed 2 rows and 0 columns
+Presolve time: 0.00s
+Presolved: 2 rows, 16 columns, 30 nonzeros
+Variable types: 2 continuous, 14 integer (14 binary)
+
+Root relaxation: objective -2.546309e+00, 2 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+*    0     0               0      -2.5463091   -2.54631  0.00%     -    0s
+
+Explored 1 nodes (2 simplex iterations) in 0.00 seconds (0.00 work units)
+Thread count was 1 (of 192 available processors)
+
+Solution count 2: -2.54631 2e+08 
+No other solutions better than -2.54631
+
+Optimal solution found (tolerance 1.00e-09)
+Best objective -2.546309055580e+00, best bound -2.546309055580e+00, gap 0.0000%
+Gurobi Optimizer version 12.0.1 build v12.0.1rc0 (linux64 - "Ubuntu 22.04.5 LTS")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8575C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 1 threads
+
+Non-default parameters:
+FeasibilityTol  1e-09
+MIPGap  1e-09
+OptimalityTol  1e-09
+LogToConsole  0
+Threads  1
+LazyConstraints  1
+
+Optimize a model with 11 rows, 16 columns and 165 nonzeros
+Model fingerprint: 0xc526d49e
+Variable types: 2 continuous, 14 integer (14 binary)
+Coefficient statistics:
+  Matrix range     [9e-04, 2e+00]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [3e-01, 3e-01]
+
+MIP start from previous solve did not produce a new incumbent solution
+
+Found heuristic solution: objective 2.000000e+08
+Presolve removed 4 rows and 0 columns
+Presolve time: 0.00s
+Presolved: 7 rows, 16 columns, 105 nonzeros
+Variable types: 2 continuous, 14 integer (14 binary)
+
+Root relaxation: objective -2.541803e+00, 6 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0   -2.54180    0    2 2.0000e+08   -2.54180   100%     -    0s
+H    0     0                       2.5885839   -2.54180   198%     -    0s
+H    0     0                       0.2514068   -2.54180  1111%     -    0s
+     0     0   -1.03147    0    3    0.25141   -1.03147   510%     -    0s
+     0     0   -0.36886    0    5    0.25141   -0.36886   247%     -    0s
+     0     0   -0.36886    0    5    0.25141   -0.36886   247%     -    0s
+     0     0   -0.36886    0    5    0.25141   -0.36886   247%     -    0s
+     0     0   -0.36886    0    5    0.25141   -0.36886   247%     -    0s
+H    0     0                       0.2514068   -0.36886   247%     -    0s
+     0     0   -0.36886    0    4    0.25141   -0.36886   247%     -    0s
+     0     0   -0.31371    0    3    0.25141   -0.31371   225%     -    0s
+     0     0   -0.27426    0    2    0.25141   -0.27426   209%     -    0s
+     0     0   -0.25618    0    4    0.25141   -0.25618   202%     -    0s
+     0     0   -0.25223    0    4    0.25141   -0.25223   200%     -    0s
+     0     0   -0.20505    0    4    0.25141   -0.20505   182%     -    0s
+     0     0   -0.20491    0    5    0.25141   -0.20491   182%     -    0s
+     0     0   -0.19504    0    5    0.25141   -0.19504   178%     -    0s
+     0     2   -0.19052    0    5    0.25141   -0.19052   176%     -    0s
+
+Cutting planes:
+  Gomory: 1
+  MIR: 14
+  Relax-and-lift: 3
+  Lazy constraints: 41
+
+Explored 27 nodes (267 simplex iterations) in 0.14 seconds (0.02 work units)
+Thread count was 1 (of 192 available processors)
+
+Solution count 1: 0.251407 
+
+Optimal solution found (tolerance 1.00e-09)
+Best objective 2.514068059016e-01, best bound 2.514068059016e-01, gap 0.0000%
+
+User-callback calls 352, time in user-callback 0.09 sec
+
+Gurobi 12.0.1 (linux64) logging started Tue Dec 16 16:21:27 2025
+
+Set parameter LogFile to value "/home/yryang/Bayesian_Network/my_bn/Result/BnP_15_5000_0.5_7_Exact_Pricing_Log.txt"
+Set parameter Threads to value 1
+Set parameter LazyConstraints to value 1
+Set parameter FeasibilityTol to value 1e-09
+Set parameter OptimalityTol to value 1e-09
+Set parameter MIPGap to value 1e-09
+Gurobi Optimizer version 12.0.1 build v12.0.1rc0 (linux64 - "Ubuntu 22.04.5 LTS")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8575C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 1 threads
+
+Non-default parameters:
+FeasibilityTol  1e-09
+MIPGap  1e-09
+OptimalityTol  1e-09
+LogToConsole  0
+Threads  1
+LazyConstraints  1
+
+Optimize a model with 4 rows, 16 columns and 59 nonzeros
+Model fingerprint: 0x063574ee
+Variable types: 2 continuous, 14 integer (14 binary)
+Coefficient statistics:
+  Matrix range     [9e-04, 2e+00]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [3e-03, 3e-01]
+Found heuristic solution: objective 0.2763544
+Found heuristic solution: objective 0.2763544
+Presolve time: 0.00s
+Presolved: 4 rows, 16 columns, 59 nonzeros
+Variable types: 2 continuous, 14 integer (14 binary)
+
+Root relaxation: objective -2.328923e+00, 9 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0   -2.32892    0    1    0.27635   -2.32892   943%     -    0s
+H    0     0                      -2.3269189   -2.32892  0.09%     -    0s
+H    0     0                      -2.3285891   -2.32892  0.01%     -    0s
+     0     0     cutoff    0        -2.32859   -2.32859  0.00%     -    0s
+
+Explored 1 nodes (11 simplex iterations) in 0.00 seconds (0.00 work units)
+Thread count was 1 (of 192 available processors)
+
+Solution count 3: -2.32859 -2.32692 0.276354 
+No other solutions better than -2.32859
+
+Optimal solution found (tolerance 1.00e-09)
+Best objective -2.328589098156e+00, best bound -2.328589098156e+00, gap 0.0000%
+Gurobi Optimizer version 12.0.1 build v12.0.1rc0 (linux64 - "Ubuntu 22.04.5 LTS")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8575C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 1 threads
+
+Non-default parameters:
+FeasibilityTol  1e-09
+MIPGap  1e-09
+OptimalityTol  1e-09
+LogToConsole  0
+Threads  1
+LazyConstraints  1
+
+Optimize a model with 19 rows, 16 columns and 283 nonzeros
+Model fingerprint: 0x935853e1
+Variable types: 2 continuous, 14 integer (14 binary)
+Coefficient statistics:
+  Matrix range     [8e-04, 2e+00]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [3e-03, 3e-01]
+
+MIP start from previous solve did not produce a new incumbent solution
+
+Presolve removed 2 rows and 0 columns
+Presolve time: 0.00s
+Presolved: 17 rows, 16 columns, 254 nonzeros
+Variable types: 2 continuous, 14 integer (14 binary)
+Found heuristic solution: objective 0.2763544
+
+Root relaxation: objective -2.323344e+00, 15 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0   -2.32334    0    7    0.27635   -2.32334   941%     -    0s
+H    0     0                       0.2763544   -2.32334   941%     -    0s
+     0     0   -2.32316    0    7    0.27635   -2.32316   941%     -    0s
+     0     2   -0.33591    0    3    0.27635   -0.33591   222%     -    0s
+
+Cutting planes:
+  Lazy constraints: 18
+
+Explored 13 nodes (103 simplex iterations) in 0.06 seconds (0.01 work units)
+Thread count was 1 (of 192 available processors)
+
+Solution count 1: 0.276354 
+
+Optimal solution found (tolerance 1.00e-09)
+Best objective 2.763543519264e-01, best bound 2.763543519264e-01, gap 0.0000%
+
+User-callback calls 233, time in user-callback 0.05 sec
+
+Gurobi 12.0.1 (linux64) logging started Tue Dec 16 16:21:28 2025
+
+Set parameter LogFile to value "/home/yryang/Bayesian_Network/my_bn/Result/BnP_15_5000_0.5_7_Exact_Pricing_Log.txt"
+Set parameter Threads to value 1
+Set parameter LazyConstraints to value 1
+Set parameter FeasibilityTol to value 1e-09
+Set parameter OptimalityTol to value 1e-09
+Set parameter MIPGap to value 1e-09
+Gurobi Optimizer version 12.0.1 build v12.0.1rc0 (linux64 - "Ubuntu 22.04.5 LTS")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8575C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 1 threads
+
+Non-default parameters:
+FeasibilityTol  1e-09
+MIPGap  1e-09
+OptimalityTol  1e-09
+LogToConsole  0
+Threads  1
+LazyConstraints  1
+
+Optimize a model with 4 rows, 16 columns and 60 nonzeros
+Model fingerprint: 0xddb06e72
+Variable types: 2 continuous, 14 integer (14 binary)
+Coefficient statistics:
+  Matrix range     [1e-03, 2e+00]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [3e-01, 3e-01]
+Found heuristic solution: objective 2.000000e+08
+Presolve removed 2 rows and 0 columns
+Presolve time: 0.00s
+Presolved: 2 rows, 16 columns, 30 nonzeros
+Variable types: 2 continuous, 14 integer (14 binary)
+
+Root relaxation: objective -2.529049e+00, 2 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+*    0     0               0      -2.5290491   -2.52905  0.00%     -    0s
+
+Explored 1 nodes (2 simplex iterations) in 0.00 seconds (0.00 work units)
+Thread count was 1 (of 192 available processors)
+
+Solution count 2: -2.52905 2e+08 
+No other solutions better than -2.52905
+
+Optimal solution found (tolerance 1.00e-09)
+Best objective -2.529049056542e+00, best bound -2.529049056542e+00, gap 0.0000%
+Gurobi Optimizer version 12.0.1 build v12.0.1rc0 (linux64 - "Ubuntu 22.04.5 LTS")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8575C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 1 threads
+
+Non-default parameters:
+FeasibilityTol  1e-09
+MIPGap  1e-09
+OptimalityTol  1e-09
+LogToConsole  0
+Threads  1
+LazyConstraints  1
+
+Optimize a model with 11 rows, 16 columns and 165 nonzeros
+Model fingerprint: 0x0ac2af8a
+Variable types: 2 continuous, 14 integer (14 binary)
+Coefficient statistics:
+  Matrix range     [1e-03, 2e+00]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [3e-01, 3e-01]
+
+MIP start from previous solve did not produce a new incumbent solution
+
+Found heuristic solution: objective 2.000000e+08
+Presolve removed 4 rows and 0 columns
+Presolve time: 0.00s
+Presolved: 7 rows, 16 columns, 105 nonzeros
+Variable types: 2 continuous, 14 integer (14 binary)
+
+Root relaxation: objective -2.523800e+00, 6 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0   -2.52380    0    3 2.0000e+08   -2.52380   100%     -    0s
+H    0     0                       2.6056735   -2.52380   197%     -    0s
+H    0     0                       0.2689984   -2.52380  1038%     -    0s
+     0     0   -1.07426    0    3    0.26900   -1.07426   499%     -    0s
+     0     0   -0.25561    0    3    0.26900   -0.25561   195%     -    0s
+     0     0   -0.12284    0    4    0.26900   -0.12284   146%     -    0s
+     0     0   -0.11253    0    5    0.26900   -0.11253   142%     -    0s
+     0     0   -0.10623    0    6    0.26900   -0.10623   139%     -    0s
+     0     0   -0.10541    0    6    0.26900   -0.10541   139%     -    0s
+     0     0   -0.10445    0    7    0.26900   -0.10445   139%     -    0s
+     0     2   -0.05675    0    7    0.26900   -0.05675   121%     -    0s
+
+Cutting planes:
+  Gomory: 1
+  MIR: 12
+  Lazy constraints: 34
+
+Explored 30 nodes (222 simplex iterations) in 0.11 seconds (0.02 work units)
+Thread count was 1 (of 192 available processors)
+
+Solution count 1: 0.268998 
+
+Optimal solution found (tolerance 1.00e-09)
+Best objective 2.689983913191e-01, best bound 2.689983913191e-01, gap 0.0000%
+
+User-callback calls 323, time in user-callback 0.07 sec
+
+Gurobi 12.0.1 (linux64) logging started Tue Dec 16 16:21:28 2025
+
+Set parameter LogFile to value "/home/yryang/Bayesian_Network/my_bn/Result/BnP_15_5000_0.5_7_Exact_Pricing_Log.txt"
+Set parameter Threads to value 1
+Set parameter LazyConstraints to value 1
+Set parameter FeasibilityTol to value 1e-09
+Set parameter OptimalityTol to value 1e-09
+Set parameter MIPGap to value 1e-09
+Gurobi Optimizer version 12.0.1 build v12.0.1rc0 (linux64 - "Ubuntu 22.04.5 LTS")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8575C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 1 threads
+
+Non-default parameters:
+FeasibilityTol  1e-09
+MIPGap  1e-09
+OptimalityTol  1e-09
+LogToConsole  0
+Threads  1
+LazyConstraints  1
+
+Optimize a model with 4 rows, 16 columns and 60 nonzeros
+Model fingerprint: 0xc68a3d30
+Variable types: 2 continuous, 14 integer (14 binary)
+Coefficient statistics:
+  Matrix range     [1e-03, 2e+00]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [3e-01, 3e-01]
+Found heuristic solution: objective 0.2572082
+Found heuristic solution: objective 0.2572082
+Presolve removed 2 rows and 0 columns
+Presolve time: 0.00s
+Presolved: 2 rows, 16 columns, 30 nonzeros
+Variable types: 2 continuous, 14 integer (14 binary)
+
+Root relaxation: objective -2.540307e+00, 2 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+*    0     0               0      -2.5403072   -2.54031  0.00%     -    0s
+
+Explored 1 nodes (2 simplex iterations) in 0.00 seconds (0.00 work units)
+Thread count was 1 (of 192 available processors)
+
+Solution count 2: -2.54031 0.257208 
+No other solutions better than -2.54031
+
+Optimal solution found (tolerance 1.00e-09)
+Best objective -2.540307158485e+00, best bound -2.540307158485e+00, gap 0.0000%
+Gurobi Optimizer version 12.0.1 build v12.0.1rc0 (linux64 - "Ubuntu 22.04.5 LTS")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8575C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 1 threads
+
+Non-default parameters:
+FeasibilityTol  1e-09
+MIPGap  1e-09
+OptimalityTol  1e-09
+LogToConsole  0
+Threads  1
+LazyConstraints  1
+
+Optimize a model with 12 rows, 16 columns and 180 nonzeros
+Model fingerprint: 0xa7e61c65
+Variable types: 2 continuous, 14 integer (14 binary)
+Coefficient statistics:
+  Matrix range     [1e-03, 2e+00]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [3e-01, 3e-01]
+
+MIP start from previous solve did not produce a new incumbent solution
+
+Presolve removed 4 rows and 0 columns
+Presolve time: 0.00s
+Presolved: 8 rows, 16 columns, 120 nonzeros
+Variable types: 2 continuous, 14 integer (14 binary)
+Found heuristic solution: objective 0.2572082
+
+Root relaxation: objective -2.535507e+00, 7 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0   -2.53551    0    3    0.25721   -2.53551  1086%     -    0s
+     0     0   -2.53542    0    3    0.25721   -2.53542  1086%     -    0s
+     0     2   -2.53542    0    3    0.25721   -2.53542  1086%     -    0s
+
+Cutting planes:
+  Lazy constraints: 50
+
+Explored 52 nodes (329 simplex iterations) in 0.10 seconds (0.01 work units)
+Thread count was 1 (of 192 available processors)
+
+Solution count 1: 0.257208 
+
+Optimal solution found (tolerance 1.00e-09)
+Best objective 2.572082420244e-01, best bound 2.572082420244e-01, gap 0.0000%
+
+User-callback calls 319, time in user-callback 0.08 sec
+
+Gurobi 12.0.1 (linux64) logging started Tue Dec 16 16:21:28 2025
+
+Set parameter LogFile to value "/home/yryang/Bayesian_Network/my_bn/Result/BnP_15_5000_0.5_7_Exact_Pricing_Log.txt"
+Set parameter Threads to value 1
+Set parameter LazyConstraints to value 1
+Set parameter FeasibilityTol to value 1e-09
+Set parameter OptimalityTol to value 1e-09
+Set parameter MIPGap to value 1e-09
+Gurobi Optimizer version 12.0.1 build v12.0.1rc0 (linux64 - "Ubuntu 22.04.5 LTS")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8575C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 1 threads
+
+Non-default parameters:
+FeasibilityTol  1e-09
+MIPGap  1e-09
+OptimalityTol  1e-09
+LogToConsole  0
+Threads  1
+LazyConstraints  1
+
+Optimize a model with 4 rows, 16 columns and 60 nonzeros
+Model fingerprint: 0x073139d3
+Variable types: 2 continuous, 14 integer (14 binary)
+Coefficient statistics:
+  Matrix range     [9e-04, 2e+00]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [6e-01, 6e-01]
+Found heuristic solution: objective -0.5704903
+Presolve removed 2 rows and 0 columns
+Presolve time: 0.00s
+Presolved: 2 rows, 16 columns, 30 nonzeros
+Variable types: 2 continuous, 14 integer (14 binary)
+
+Root relaxation: objective -3.175837e+00, 2 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+*    0     0               0      -3.1758368   -3.17584  0.00%     -    0s
+
+Explored 1 nodes (2 simplex iterations) in 0.00 seconds (0.00 work units)
+Thread count was 1 (of 192 available processors)
+
+Solution count 2: -3.17584 -0.57049 
+No other solutions better than -3.17584
+
+Optimal solution found (tolerance 1.00e-09)
+Best objective -3.175836782594e+00, best bound -3.175836782594e+00, gap 0.0000%
+Gurobi Optimizer version 12.0.1 build v12.0.1rc0 (linux64 - "Ubuntu 22.04.5 LTS")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8575C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 1 threads
+
+Non-default parameters:
+FeasibilityTol  1e-09
+MIPGap  1e-09
+OptimalityTol  1e-09
+LogToConsole  0
+Threads  1
+LazyConstraints  1
+
+Optimize a model with 16 rows, 16 columns and 240 nonzeros
+Model fingerprint: 0xbffad13b
+Variable types: 2 continuous, 14 integer (14 binary)
+Coefficient statistics:
+  Matrix range     [6e-04, 2e+00]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [6e-01, 6e-01]
+
+MIP start from previous solve did not produce a new incumbent solution
+
+Found heuristic solution: objective 2.000000e+08
+Presolve removed 4 rows and 0 columns
+Presolve time: 0.00s
+Presolved: 12 rows, 16 columns, 180 nonzeros
+Variable types: 2 continuous, 14 integer (14 binary)
+
+Root relaxation: objective -3.170477e+00, 8 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0   -3.17048    0    3 2.0000e+08   -3.17048   100%     -    0s
+H    0     0                       1.4471613   -3.17048   319%     -    0s
+H    0     0                      -0.5704903   -3.17048   456%     -    0s
+     0     0   -1.73850    0    4   -0.57049   -1.73850   205%     -    0s
+     0     0   -0.98750    0    3   -0.57049   -0.98750  73.1%     -    0s
+     0     0   -0.78778    0    2   -0.57049   -0.78778  38.1%     -    0s
+     0     0   -0.75369    0    3   -0.57049   -0.75369  32.1%     -    0s
+     0     0   -0.75366    0    5   -0.57049   -0.75366  32.1%     -    0s
+     0     0   -0.75366    0    5   -0.57049   -0.75366  32.1%     -    0s
+     0     2   -0.75162    0    5   -0.57049   -0.75162  31.8%     -    0s
+
+Cutting planes:
+  Cover: 1
+  MIR: 9
+  Relax-and-lift: 2
+  Lazy constraints: 23
+
+Explored 16 nodes (147 simplex iterations) in 0.09 seconds (0.01 work units)
+Thread count was 1 (of 192 available processors)
+
+Solution count 1: -0.57049 
+
+Optimal solution found (tolerance 1.00e-09)
+Best objective -5.704903134230e-01, best bound -5.704903134230e-01, gap 0.0000%
+
+User-callback calls 277, time in user-callback 0.06 sec
+
+Gurobi 12.0.1 (linux64) logging started Tue Dec 16 16:21:28 2025
+
+Set parameter LogFile to value "/home/yryang/Bayesian_Network/my_bn/Result/BnP_15_5000_0.5_7_Exact_Pricing_Log.txt"
+Set parameter Threads to value 1
+Set parameter LazyConstraints to value 1
+Set parameter FeasibilityTol to value 1e-09
+Set parameter OptimalityTol to value 1e-09
+Set parameter MIPGap to value 1e-09
+Gurobi Optimizer version 12.0.1 build v12.0.1rc0 (linux64 - "Ubuntu 22.04.5 LTS")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8575C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 1 threads
+
+Non-default parameters:
+FeasibilityTol  1e-09
+MIPGap  1e-09
+OptimalityTol  1e-09
+LogToConsole  0
+Threads  1
+LazyConstraints  1
+
+Optimize a model with 4 rows, 16 columns and 60 nonzeros
+Model fingerprint: 0x37b0ed67
+Variable types: 2 continuous, 14 integer (14 binary)
+Coefficient statistics:
+  Matrix range     [4e-04, 1e+00]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [2e+00, 2e+00]
+Found heuristic solution: objective 2.000000e+08
+Presolve removed 2 rows and 0 columns
+Presolve time: 0.00s
+Presolved: 2 rows, 16 columns, 30 nonzeros
+Variable types: 2 continuous, 14 integer (14 binary)
+
+Root relaxation: objective 9.796067e-01, 2 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+*    0     0               0       0.9796067    0.97961  0.00%     -    0s
+
+Explored 1 nodes (2 simplex iterations) in 0.00 seconds (0.00 work units)
+Thread count was 1 (of 192 available processors)
+
+Solution count 2: 0.979607 2e+08 
+
+Optimal solution found (tolerance 1.00e-09)
+Best objective 9.796067037162e-01, best bound 9.796067037162e-01, gap 0.0000%
+Gurobi Optimizer version 12.0.1 build v12.0.1rc0 (linux64 - "Ubuntu 22.04.5 LTS")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8575C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 1 threads
+
+Non-default parameters:
+FeasibilityTol  1e-09
+MIPGap  1e-09
+OptimalityTol  1e-09
+LogToConsole  0
+Threads  1
+LazyConstraints  1
+
+Optimize a model with 22 rows, 16 columns and 330 nonzeros
+Model fingerprint: 0x1f283cfd
+Variable types: 2 continuous, 14 integer (14 binary)
+Coefficient statistics:
+  Matrix range     [4e-04, 1e+00]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [2e+00, 2e+00]
+
+MIP start from previous solve did not produce a new incumbent solution
+
+Found heuristic solution: objective 2.000000e+08
+Presolve removed 4 rows and 0 columns
+Presolve time: 0.00s
+Presolved: 18 rows, 16 columns, 270 nonzeros
+Variable types: 2 continuous, 14 integer (14 binary)
+
+Root relaxation: objective 9.841858e-01, 10 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    0.98419    0    2 2.0000e+08    0.98419   100%     -    0s
+H    0     0                       2.5950312    0.98419  62.1%     -    0s
+H    0     0                       1.7810586    0.98419  44.7%     -    0s
+     0     0    1.37767    0    5    1.78106    1.37767  22.6%     -    0s
+     0     0    1.47946    0    3    1.78106    1.47946  16.9%     -    0s
+     0     0    1.57405    0    5    1.78106    1.57405  11.6%     -    0s
+     0     0    1.58523    0    7    1.78106    1.58523  11.0%     -    0s
+     0     0    1.58561    0    4    1.78106    1.58561  11.0%     -    0s
+     0     0    1.59755    0    5    1.78106    1.59755  10.3%     -    0s
+     0     0    1.60283    0    5    1.78106    1.60283  10.0%     -    0s
+     0     0    1.61054    0    4    1.78106    1.61054  9.57%     -    0s
+     0     0    1.61407    0    4    1.78106    1.61407  9.38%     -    0s
+     0     0    1.61620    0    4    1.78106    1.61620  9.26%     -    0s
+     0     2    1.64302    0    4    1.78106    1.64302  7.75%     -    0s
+
+Cutting planes:
+  Gomory: 1
+  MIR: 9
+  Lazy constraints: 39
+
+Explored 26 nodes (230 simplex iterations) in 0.11 seconds (0.02 work units)
+Thread count was 1 (of 192 available processors)
+
+Solution count 1: 1.78106 
+
+Optimal solution found (tolerance 1.00e-09)
+Best objective 1.781058553953e+00, best bound 1.781058553953e+00, gap 0.0000%
+
+User-callback calls 324, time in user-callback 0.07 sec
+
+Gurobi 12.0.1 (linux64) logging started Tue Dec 16 16:21:28 2025
+
+Set parameter LogFile to value "/home/yryang/Bayesian_Network/my_bn/Result/BnP_15_5000_0.5_7_Exact_Pricing_Log.txt"
+Set parameter Threads to value 1
+Set parameter LazyConstraints to value 1
+Set parameter FeasibilityTol to value 1e-09
+Set parameter OptimalityTol to value 1e-09
+Set parameter MIPGap to value 1e-09
+Gurobi Optimizer version 12.0.1 build v12.0.1rc0 (linux64 - "Ubuntu 22.04.5 LTS")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8575C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 1 threads
+
+Non-default parameters:
+FeasibilityTol  1e-09
+MIPGap  1e-09
+OptimalityTol  1e-09
+LogToConsole  0
+Threads  1
+LazyConstraints  1
+
+Optimize a model with 4 rows, 16 columns and 60 nonzeros
+Model fingerprint: 0x731bed24
+Variable types: 2 continuous, 14 integer (14 binary)
+Coefficient statistics:
+  Matrix range     [1e-03, 2e+00]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e-01, 1e-01]
+Found heuristic solution: objective 2.000000e+08
+Presolve removed 2 rows and 0 columns
+Presolve time: 0.00s
+Presolved: 2 rows, 16 columns, 30 nonzeros
+Variable types: 2 continuous, 14 integer (14 binary)
+
+Root relaxation: objective -2.698959e+00, 2 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+*    0     0               0      -2.6989587   -2.69896  0.00%     -    0s
+
+Explored 1 nodes (2 simplex iterations) in 0.00 seconds (0.00 work units)
+Thread count was 1 (of 192 available processors)
+
+Solution count 2: -2.69896 2e+08 
+No other solutions better than -2.69896
+
+Optimal solution found (tolerance 1.00e-09)
+Best objective -2.698958728103e+00, best bound -2.698958728103e+00, gap 0.0000%
+Gurobi Optimizer version 12.0.1 build v12.0.1rc0 (linux64 - "Ubuntu 22.04.5 LTS")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8575C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 1 threads
+
+Non-default parameters:
+FeasibilityTol  1e-09
+MIPGap  1e-09
+OptimalityTol  1e-09
+LogToConsole  0
+Threads  1
+LazyConstraints  1
+
+Optimize a model with 13 rows, 16 columns and 195 nonzeros
+Model fingerprint: 0x10bec602
+Variable types: 2 continuous, 14 integer (14 binary)
+Coefficient statistics:
+  Matrix range     [1e-03, 2e+00]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e-01, 1e-01]
+
+MIP start from previous solve did not produce a new incumbent solution
+
+Found heuristic solution: objective 2.000000e+08
+Presolve removed 4 rows and 0 columns
+Presolve time: 0.00s
+Presolved: 9 rows, 16 columns, 135 nonzeros
+Variable types: 2 continuous, 14 integer (14 binary)
+
+Root relaxation: objective -2.694542e+00, 6 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0   -2.69454    0    3 2.0000e+08   -2.69454   100%     -    0s
+H    0     0                       2.2479413   -2.69454   220%     -    0s
+H    0     0                       0.0984537   -2.69454  2837%     -    0s
+     0     0   -1.18488    0    4    0.09845   -1.18488  1303%     -    0s
+     0     0   -0.52211    0    3    0.09845   -0.52211   630%     -    0s
+     0     0   -0.51100    0    3    0.09845   -0.51100   619%     -    0s
+     0     0   -0.46277    0    4    0.09845   -0.46277   570%     -    0s
+     0     0   -0.46011    0    4    0.09845   -0.46011   567%     -    0s
+     0     0   -0.37864    0    5    0.09845   -0.37864   485%     -    0s
+     0     0   -0.36267    0    6    0.09845   -0.36267   468%     -    0s
+     0     0   -0.36177    0    5    0.09845   -0.36177   467%     -    0s
+     0     0   -0.36127    0    5    0.09845   -0.36127   467%     -    0s
+     0     0   -0.36125    0    5    0.09845   -0.36125   467%     -    0s
+     0     2   -0.36088    0    5    0.09845   -0.36088   467%     -    0s
+
+Cutting planes:
+  MIR: 13
+  RLT: 1
+  Relax-and-lift: 4
+  Lazy constraints: 37
+
+Explored 24 nodes (212 simplex iterations) in 0.12 seconds (0.01 work units)
+Thread count was 1 (of 192 available processors)
+
+Solution count 1: 0.0984537 
+
+Optimal solution found (tolerance 1.00e-09)
+Best objective 9.845366135149e-02, best bound 9.845366135149e-02, gap 0.0000%
+
+User-callback calls 323, time in user-callback 0.09 sec
+
+Gurobi 12.0.1 (linux64) logging started Tue Dec 16 16:21:28 2025
+
+Set parameter LogFile to value "/home/yryang/Bayesian_Network/my_bn/Result/BnP_15_5000_0.5_7_Exact_Pricing_Log.txt"
+Set parameter Threads to value 1
+Set parameter LazyConstraints to value 1
+Set parameter FeasibilityTol to value 1e-09
+Set parameter OptimalityTol to value 1e-09
+Set parameter MIPGap to value 1e-09
+Gurobi Optimizer version 12.0.1 build v12.0.1rc0 (linux64 - "Ubuntu 22.04.5 LTS")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8575C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 1 threads
+
+Non-default parameters:
+FeasibilityTol  1e-09
+MIPGap  1e-09
+OptimalityTol  1e-09
+LogToConsole  0
+Threads  1
+LazyConstraints  1
+
+Optimize a model with 4 rows, 16 columns and 59 nonzeros
+Model fingerprint: 0x4cac1bd0
+Variable types: 2 continuous, 14 integer (14 binary)
+Coefficient statistics:
+  Matrix range     [9e-04, 1e+00]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [4e-01, 5e-01]
+Found heuristic solution: objective 0.4289402
+Found heuristic solution: objective 0.4289402
+Presolve time: 0.00s
+Presolved: 4 rows, 16 columns, 59 nonzeros
+Variable types: 2 continuous, 14 integer (14 binary)
+
+Root relaxation: objective -7.396041e-03, 6 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0   -0.00740    0    2    0.42894   -0.00740   102%     -    0s
+H    0     0                       0.2328030   -0.00740   103%     -    0s
+H    0     0                       0.2317342   -0.00740   103%     -    0s
+H    0     0                       0.2316414   -0.00740   103%     -    0s
+
+Explored 1 nodes (6 simplex iterations) in 0.00 seconds (0.00 work units)
+Thread count was 1 (of 192 available processors)
+
+Solution count 4: 0.231641 0.231734 0.232803 0.42894 
+
+Optimal solution found (tolerance 1.00e-09)
+Best objective 2.316413628270e-01, best bound 2.316413628270e-01, gap 0.0000%
+Gurobi Optimizer version 12.0.1 build v12.0.1rc0 (linux64 - "Ubuntu 22.04.5 LTS")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8575C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 1 threads
+
+Non-default parameters:
+FeasibilityTol  1e-09
+MIPGap  1e-09
+OptimalityTol  1e-09
+LogToConsole  0
+Threads  1
+LazyConstraints  1
+
+Optimize a model with 6 rows, 16 columns and 88 nonzeros
+Model fingerprint: 0xd9fa6436
+Variable types: 2 continuous, 14 integer (14 binary)
+Coefficient statistics:
+  Matrix range     [9e-04, 1e+00]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [4e-01, 5e-01]
+
+MIP start from previous solve did not produce a new incumbent solution
+
+Presolve removed 2 rows and 0 columns
+Presolve time: 0.00s
+Presolved: 4 rows, 16 columns, 59 nonzeros
+Variable types: 2 continuous, 14 integer (14 binary)
+Found heuristic solution: objective 0.4289402
+
+Root relaxation: objective -7.396041e-03, 6 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0   -0.00740    0    2    0.42894   -0.00740   102%     -    0s
+     0     0    0.08907    0    4    0.42894    0.08907  79.2%     -    0s
+     0     0    0.09191    0    7    0.42894    0.09191  78.6%     -    0s
+     0     0    0.09585    0    9    0.42894    0.09585  77.7%     -    0s
+     0     0    0.16240    0    4    0.42894    0.16240  62.1%     -    0s
+     0     0    0.16482    0    5    0.42894    0.16482  61.6%     -    0s
+     0     0    0.16807    0    5    0.42894    0.16807  60.8%     -    0s
+     0     0    0.19615    0    5    0.42894    0.19615  54.3%     -    0s
+     0     0    0.20047    0    5    0.42894    0.20047  53.3%     -    0s
+     0     0    0.25337    0    6    0.42894    0.25337  40.9%     -    0s
+     0     0    0.25529    0    5    0.42894    0.25529  40.5%     -    0s
+     0     0    0.25735    0    6    0.42894    0.25735  40.0%     -    0s
+     0     0    0.25755    0    6    0.42894    0.25755  40.0%     -    0s
+     0     0    0.25813    0    7    0.42894    0.25813  39.8%     -    0s
+     0     2    0.26055    0    7    0.42894    0.26055  39.3%     -    0s
+
+Cutting planes:
+  MIR: 12
+  Relax-and-lift: 2
+  Lazy constraints: 41
+
+Explored 30 nodes (299 simplex iterations) in 0.13 seconds (0.02 work units)
+Thread count was 1 (of 192 available processors)
+
+Solution count 1: 0.42894 
+
+Optimal solution found (tolerance 1.00e-09)
+Best objective 4.289402158995e-01, best bound 4.289402158995e-01, gap 0.0000%
+
+User-callback calls 349, time in user-callback 0.09 sec
+
+Gurobi 12.0.1 (linux64) logging started Tue Dec 16 16:21:28 2025
+
+Set parameter LogFile to value "/home/yryang/Bayesian_Network/my_bn/Result/BnP_15_5000_0.5_7_Exact_Pricing_Log.txt"
+Set parameter Threads to value 1
+Set parameter LazyConstraints to value 1
+Set parameter FeasibilityTol to value 1e-09
+Set parameter OptimalityTol to value 1e-09
+Set parameter MIPGap to value 1e-09
+Gurobi Optimizer version 12.0.1 build v12.0.1rc0 (linux64 - "Ubuntu 22.04.5 LTS")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8575C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 1 threads
+
+Non-default parameters:
+FeasibilityTol  1e-09
+MIPGap  1e-09
+OptimalityTol  1e-09
+LogToConsole  0
+Threads  1
+LazyConstraints  1
+
+Optimize a model with 4 rows, 16 columns and 60 nonzeros
+Model fingerprint: 0x5b58c214
+Variable types: 2 continuous, 14 integer (14 binary)
+Coefficient statistics:
+  Matrix range     [1e-03, 2e+00]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [4e-01, 4e-01]
+Found heuristic solution: objective -0.3521654
+Presolve removed 2 rows and 0 columns
+Presolve time: 0.00s
+Presolved: 2 rows, 16 columns, 30 nonzeros
+Variable types: 2 continuous, 14 integer (14 binary)
+
+Root relaxation: objective -3.150067e+00, 2 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+*    0     0               0      -3.1500668   -3.15007  0.00%     -    0s
+
+Explored 1 nodes (2 simplex iterations) in 0.00 seconds (0.00 work units)
+Thread count was 1 (of 192 available processors)
+
+Solution count 2: -3.15007 -0.352165 
+No other solutions better than -3.15007
+
+Optimal solution found (tolerance 1.00e-09)
+Best objective -3.150066756683e+00, best bound -3.150066756683e+00, gap 0.0000%
+Gurobi Optimizer version 12.0.1 build v12.0.1rc0 (linux64 - "Ubuntu 22.04.5 LTS")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8575C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 1 threads
+
+Non-default parameters:
+FeasibilityTol  1e-09
+MIPGap  1e-09
+OptimalityTol  1e-09
+LogToConsole  0
+Threads  1
+LazyConstraints  1
+
+Optimize a model with 15 rows, 16 columns and 225 nonzeros
+Model fingerprint: 0x875d4b97
+Variable types: 2 continuous, 14 integer (14 binary)
+Coefficient statistics:
+  Matrix range     [1e-03, 2e+00]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [4e-01, 4e-01]
+
+MIP start from previous solve did not produce a new incumbent solution
+
+Presolve removed 4 rows and 0 columns
+Presolve time: 0.00s
+Presolved: 11 rows, 16 columns, 165 nonzeros
+Variable types: 2 continuous, 14 integer (14 binary)
+Found heuristic solution: objective -0.3521654
+
+Root relaxation: objective -3.145388e+00, 4 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0   -3.14539    0    2   -0.35217   -3.14539   793%     -    0s
+     0     0   -3.14532    0    2   -0.35217   -3.14532   793%     -    0s
+     0     2   -3.14532    0    2   -0.35217   -3.14532   793%     -    0s
+
+Cutting planes:
+  Lazy constraints: 44
+
+Explored 45 nodes (266 simplex iterations) in 0.09 seconds (0.01 work units)
+Thread count was 1 (of 192 available processors)
+
+Solution count 1: -0.352165 
+
+Optimal solution found (tolerance 1.00e-09)
+Best objective -3.521653748061e-01, best bound -3.521653748061e-01, gap 0.0000%
+
+User-callback calls 308, time in user-callback 0.07 sec
+
+Gurobi 12.0.1 (linux64) logging started Tue Dec 16 16:21:29 2025
+
+Set parameter LogFile to value "/home/yryang/Bayesian_Network/my_bn/Result/BnP_15_5000_0.5_7_Exact_Pricing_Log.txt"
+Set parameter Threads to value 1
+Set parameter LazyConstraints to value 1
+Set parameter FeasibilityTol to value 1e-09
+Set parameter OptimalityTol to value 1e-09
+Set parameter MIPGap to value 1e-09
+Gurobi Optimizer version 12.0.1 build v12.0.1rc0 (linux64 - "Ubuntu 22.04.5 LTS")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8575C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 1 threads
+
+Non-default parameters:
+FeasibilityTol  1e-09
+MIPGap  1e-09
+OptimalityTol  1e-09
+LogToConsole  0
+Threads  1
+LazyConstraints  1
+
+Optimize a model with 4 rows, 16 columns and 60 nonzeros
+Model fingerprint: 0x4faa812b
+Variable types: 2 continuous, 14 integer (14 binary)
+Coefficient statistics:
+  Matrix range     [1e-03, 2e+00]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [2e-01, 2e-01]
+Found heuristic solution: objective -0.2009152
+Presolve removed 2 rows and 0 columns
+Presolve time: 0.00s
+Presolved: 2 rows, 16 columns, 30 nonzeros
+Variable types: 2 continuous, 14 integer (14 binary)
+
+Root relaxation: objective -2.998726e+00, 2 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+*    0     0               0      -2.9987258   -2.99873  0.00%     -    0s
+
+Explored 1 nodes (2 simplex iterations) in 0.00 seconds (0.00 work units)
+Thread count was 1 (of 192 available processors)
+
+Solution count 2: -2.99873 -0.200915 
+No other solutions better than -2.99873
+
+Optimal solution found (tolerance 1.00e-09)
+Best objective -2.998725825422e+00, best bound -2.998725825422e+00, gap 0.0000%
+Gurobi Optimizer version 12.0.1 build v12.0.1rc0 (linux64 - "Ubuntu 22.04.5 LTS")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8575C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 1 threads
+
+Non-default parameters:
+FeasibilityTol  1e-09
+MIPGap  1e-09
+OptimalityTol  1e-09
+LogToConsole  0
+Threads  1
+LazyConstraints  1
+
+Optimize a model with 15 rows, 16 columns and 225 nonzeros
+Model fingerprint: 0x57d24e41
+Variable types: 2 continuous, 14 integer (14 binary)
+Coefficient statistics:
+  Matrix range     [1e-03, 2e+00]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [2e-01, 2e-01]
+
+MIP start from previous solve did not produce a new incumbent solution
+
+Presolve removed 4 rows and 0 columns
+Presolve time: 0.00s
+Presolved: 11 rows, 16 columns, 165 nonzeros
+Variable types: 2 continuous, 14 integer (14 binary)
+Found heuristic solution: objective -0.2009152
+
+Root relaxation: objective -2.993184e+00, 9 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0   -2.99318    0    4   -0.20092   -2.99318  1390%     -    0s
+     0     0   -2.99311    0    4   -0.20092   -2.99311  1390%     -    0s
+     0     2   -0.85152    0    4   -0.20092   -0.85152   324%     -    0s
+
+Cutting planes:
+  Lazy constraints: 29
+
+Explored 26 nodes (159 simplex iterations) in 0.07 seconds (0.01 work units)
+Thread count was 1 (of 192 available processors)
+
+Solution count 1: -0.200915 
+
+Optimal solution found (tolerance 1.00e-09)
+Best objective -2.009151895738e-01, best bound -2.009151895738e-01, gap 0.0000%
+
+User-callback calls 262, time in user-callback 0.06 sec
+
+Gurobi 12.0.1 (linux64) logging started Tue Dec 16 16:21:29 2025
+
+Set parameter LogFile to value "/home/yryang/Bayesian_Network/my_bn/Result/BnP_15_5000_0.5_7_Exact_Pricing_Log.txt"
+Set parameter Threads to value 1
+Set parameter LazyConstraints to value 1
+Set parameter FeasibilityTol to value 1e-09
+Set parameter OptimalityTol to value 1e-09
+Set parameter MIPGap to value 1e-09
+Gurobi Optimizer version 12.0.1 build v12.0.1rc0 (linux64 - "Ubuntu 22.04.5 LTS")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8575C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 1 threads
+
+Non-default parameters:
+FeasibilityTol  1e-09
+MIPGap  1e-09
+OptimalityTol  1e-09
+LogToConsole  0
+Threads  1
+LazyConstraints  1
+
+Optimize a model with 4 rows, 16 columns and 60 nonzeros
+Model fingerprint: 0xcbd471f2
+Variable types: 2 continuous, 14 integer (14 binary)
+Coefficient statistics:
+  Matrix range     [1e-03, 2e+00]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e-01, 1e-01]
+Found heuristic solution: objective 2.000000e+08
+Presolve removed 2 rows and 0 columns
+Presolve time: 0.00s
+Presolved: 2 rows, 16 columns, 30 nonzeros
+Variable types: 2 continuous, 14 integer (14 binary)
+
+Root relaxation: objective -2.656348e+00, 2 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+*    0     0               0      -2.6563481   -2.65635  0.00%     -    0s
+
+Explored 1 nodes (2 simplex iterations) in 0.00 seconds (0.00 work units)
+Thread count was 1 (of 192 available processors)
+
+Solution count 2: -2.65635 2e+08 
+No other solutions better than -2.65635
+
+Optimal solution found (tolerance 1.00e-09)
+Best objective -2.656348137377e+00, best bound -2.656348137377e+00, gap 0.0000%
+Gurobi Optimizer version 12.0.1 build v12.0.1rc0 (linux64 - "Ubuntu 22.04.5 LTS")
+
+CPU model: INTEL(R) XEON(R) PLATINUM 8575C, instruction set [SSE2|AVX|AVX2|AVX512]
+Thread count: 96 physical cores, 192 logical processors, using up to 1 threads
+
+Non-default parameters:
+FeasibilityTol  1e-09
+MIPGap  1e-09
+OptimalityTol  1e-09
+LogToConsole  0
+Threads  1
+LazyConstraints  1
+
+Optimize a model with 15 rows, 16 columns and 225 nonzeros
+Model fingerprint: 0x4fed5e22
+Variable types: 2 continuous, 14 integer (14 binary)
+Coefficient statistics:
+  Matrix range     [9e-04, 2e+00]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e-01, 1e-01]
+
+MIP start from previous solve did not produce a new incumbent solution
+
+Found heuristic solution: objective 2.000000e+08
+Presolve removed 4 rows and 0 columns
+Presolve time: 0.00s
+Presolved: 11 rows, 16 columns, 165 nonzeros
+Variable types: 2 continuous, 14 integer (14 binary)
+
+Root relaxation: objective -2.651369e+00, 7 iterations, 0.00 seconds (0.00 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0   -2.65137    0    3 2.0000e+08   -2.65137   100%     -    0s
+H    0     0                       2.2888585   -2.65137   216%     -    0s
+H    0     0                       0.1413283   -2.65137  1976%     -    0s
+     0     0   -1.13056    0    5    0.14133   -1.13056   900%     -    0s
+     0     0   -0.32097    0    5    0.14133   -0.32097   327%     -    0s
+     0     0   -0.21156    0    4    0.14133   -0.21156   250%     -    0s
+     0     0   -0.20908    0    6    0.14133   -0.20908   248%     -    0s
+     0     2   -0.19771    0    6    0.14133   -0.19771   240%     -    0s
+
+Cutting planes:
+  Gomory: 2
+  Cover: 1
+  MIR: 12
+  Lazy constraints: 31
+
+Explored 21 nodes (220 simplex iterations) in 0.09 seconds (0.01 work units)
+Thread count was 1 (of 192 available processors)
+
+Solution count 1: 0.141328 
+
+Optimal solution found (tolerance 1.00e-09)
+Best objective 1.413283091507e-01, best bound 1.413283091507e-01, gap 0.0000%
+
+User-callback calls 284, time in user-callback 0.06 sec

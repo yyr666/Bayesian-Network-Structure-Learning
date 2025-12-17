@@ -97,7 +97,7 @@ def g(d, x, i, C_set, lambda_c, lambda_Xx, regu_Lambda):
     sigma = np.argsort(-x).tolist()
     for k in range(n-1):
         if sigma[k] >= i:
-            sigma[k] += 1 # since previous index was count without i
+            sigma[k] += 1 # index is count without i
     if str(sigma) in evaluated_permutation.keys():
         s1 = evaluated_permutation[str(sigma)]
     else:

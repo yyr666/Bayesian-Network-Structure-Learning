@@ -1,0 +1,247 @@
+Total time for diving: 1.44
+Upper bound by diving: 100092.59999583387
+Obligatory edges
+{0: set(), 1: set(), 2: set(), 3: set(), 4: set(), 5: set(), 6: set(), 7: set(), 8: set(), 9: set(), 10: set(), 11: set(), 12: set(), 13: set(), 14: set()}
+Forbidden edges
+{0: {0}, 1: {1}, 2: {2}, 3: {3}, 4: {4}, 5: {5}, 6: {6}, 7: {7}, 8: {8}, 9: {9}, 10: {10}, 11: {11}, 12: {12}, 13: {13}, 14: {14}}
+Start Column Generation
+Heuristic pricing for node 0 , obj 0.0
+Heuristic pricing for node 1 , obj 0.0
+Heuristic pricing for node 2 , obj 0.0
+Heuristic pricing for node 3 , obj 0.0
+Heuristic pricing for node 4 , obj 0.0
+Heuristic pricing for node 5 , obj 0.0
+Heuristic pricing for node 6 , obj 0.0
+Heuristic pricing for node 7 , obj 0.12458396967940644
+Heuristic pricing for node 8 , obj 0.0
+Heuristic pricing for node 9 , obj 0.0
+Heuristic pricing for node 10 , obj 0.0
+Heuristic pricing for node 11 , obj 0.0
+Heuristic pricing for node 12 , obj 0.0
+Heuristic pricing for node 13 , obj 0.0
+Heuristic pricing for node 14 , obj -9.094947017729282e-13
+Start Row Generation
+Start Column Generation
+Exact pricing for node 0 , obj 0.0 , time 0.2598550319671631
+Exact pricing for node 1 , obj 0.0 , time 0.23242974281311035
+Exact pricing for node 2 , obj 0.0 , time 0.23300409317016602
+Exact pricing for node 3 , obj 9.094947017729282e-13 , time 0.1763627529144287
+Exact pricing for node 4 , obj -9.094947017729282e-13 , time 0.23956561088562012
+Exact pricing for node 5 , obj 0.0 , time 0.2253425121307373
+Exact pricing for node 6 , obj -1.7225105209008689 , time 0.21966075897216797
+Exact pricing for node 7 , obj -1.9833958966382852 , time 0.19968724250793457
+Exact pricing for node 8 , obj -2.9919465305283666e-07 , time 0.23996376991271973
+Exact pricing for node 9 , obj -3.2028947316575795e-07 , time 0.17447328567504883
+Exact pricing for node 10 , obj -9.094947017729282e-13 , time 0.25263118743896484
+Exact pricing for node 11 , obj 0.0 , time 0.2160627841949463
+Exact pricing for node 12 , obj 0.0 , time 0.26383209228515625
+Exact pricing for node 13 , obj 0.0 , time 0.19640398025512695
+Exact pricing for node 14 , obj 0.0 , time 0.21680951118469238
+The node has Lower Bound 99702.10886177422 and master objective 99705.81476881125
+Node is inexactly solved.
+Node is added to the splitting list.
+Currently Node List has 1 elements.
+Total Column Generation Time: 3.4636693000793457
+Total Row Generation Time: 0.008138179779052734
+Total Exact Pricing Time: 3.3460843563079834
+Get an LB: 99702.10886177422Solve root node use 3.4720635414123535seconds.
+-------------------------------
+Select node with LP bound 99702.10886177422
+=======Start Strong Branching=========
+Strong branching found (i, j): 14<-13
+=============================
+Solve node for forbidding edge 14<-13
+Obligatory edges
+{0: set(), 1: set(), 2: set(), 3: set(), 4: set(), 5: set(), 6: set(), 7: set(), 8: set(), 9: set(), 10: set(), 11: set(), 12: set(), 13: set(), 14: set()}
+Forbidden edges
+{0: {0}, 1: {1}, 2: {2}, 3: {3}, 4: {4}, 5: {5}, 6: {6}, 7: {7}, 8: {8}, 9: {9}, 10: {10}, 11: {11}, 12: {12}, 13: {13}, 14: {13, 14}}
+Start Column Generation
+Heuristic pricing for node 0 , obj 0.0
+Heuristic pricing for node 1 , obj 0.0
+Heuristic pricing for node 2 , obj 0.0
+Heuristic pricing for node 3 , obj 0.0
+Heuristic pricing for node 4 , obj -9.094947017729282e-13
+Heuristic pricing for node 5 , obj 0.0
+Heuristic pricing for node 6 , obj 0.29401477051214897
+Heuristic pricing for node 7 , obj 0.0
+Heuristic pricing for node 8 , obj 0.0
+Heuristic pricing for node 9 , obj 0.0
+Heuristic pricing for node 10 , obj 0.0
+Heuristic pricing for node 11 , obj 0.0
+Heuristic pricing for node 12 , obj 0.0
+Heuristic pricing for node 13 , obj 0.0
+Heuristic pricing for node 14 , obj 0.0
+Start Row Generation
+Start Column Generation
+Heuristic pricing for node 0 , obj 0.0
+Heuristic pricing for node 1 , obj 0.0
+Heuristic pricing for node 2 , obj 0.0
+Heuristic pricing for node 3 , obj 0.0
+Heuristic pricing for node 4 , obj 9.094947017729282e-13
+Heuristic pricing for node 5 , obj 0.0
+Heuristic pricing for node 6 , obj 0.0
+Heuristic pricing for node 7 , obj 0.09737031101667526
+Heuristic pricing for node 8 , obj 0.0
+Heuristic pricing for node 9 , obj 0.0
+Heuristic pricing for node 10 , obj 0.0
+Heuristic pricing for node 11 , obj 0.0
+Heuristic pricing for node 12 , obj 0.0
+Heuristic pricing for node 13 , obj 0.0
+Heuristic pricing for node 14 , obj 0.0
+Start Row Generation
+Start Column Generation
+Exact pricing for node 0 , obj -6.730260793119669e-11 , time 0.1364881992340088
+Exact pricing for node 1 , obj -2.999995558639057e-07 , time 0.17989206314086914
+Exact pricing for node 2 , obj 0.0 , time 0.23888683319091797
+Exact pricing for node 3 , obj 0.0 , time 0.31908607482910156
+Exact pricing for node 4 , obj -0.16943080083092354 , time 0.25763416290283203
+Exact pricing for node 5 , obj 9.094947017729282e-13 , time 0.31053614616394043
+Exact pricing for node 6 , obj 0.0 , time 0.20523476600646973
+Exact pricing for node 7 , obj 0.0 , time 0.23886919021606445
+Exact pricing for node 8 , obj -2.9919465305283666e-07 , time 0.18886303901672363
+Exact pricing for node 9 , obj -3.2028947316575795e-07 , time 0.1890580654144287
+Exact pricing for node 10 , obj -9.094947017729282e-13 , time 0.28151392936706543
+Exact pricing for node 11 , obj -3.3152718970086426e-07 , time 0.18743181228637695
+Exact pricing for node 12 , obj -2.7204350772080943e-07 , time 0.2408463954925537
+Exact pricing for node 13 , obj -6.093614501878619e-11 , time 0.21413254737854004
+Exact pricing for node 14 , obj 0.0 , time 0.22662830352783203
+The node has Lower Bound 100088.21899270924 and master objective 100088.38842503325
+Update UB by incomplete integer solution.
+The node has incompletely solved int sol
+Node is inexactly solved.
+Node is added to the splitting list.
+Currently Node List has 2 elements.
+Total Column Generation Time: 3.625368356704712
+Total Row Generation Time: 0.02068614959716797
+Total Exact Pricing Time: 3.4151015281677246
+Node Solved using 3.6462318897247314 seconds.
+--------------------------
+Solve node for forcing edge 14<-13
+Obligatory edges
+{0: set(), 1: set(), 2: set(), 3: set(), 4: set(), 5: set(), 6: set(), 7: set(), 8: set(), 9: set(), 10: set(), 11: set(), 12: set(), 13: set(), 14: {13}}
+Forbidden edges
+{0: {0}, 1: {1}, 2: {2}, 3: {3}, 4: {4}, 5: {5}, 6: {6}, 7: {7}, 8: {8}, 9: {9}, 10: {10}, 11: {11}, 12: {12}, 13: {13, 14}, 14: {14}}
+Start Column Generation
+Heuristic pricing for node 0 , obj 0.0
+Heuristic pricing for node 1 , obj 0.0
+Heuristic pricing for node 2 , obj 0.0
+Heuristic pricing for node 3 , obj 0.09737031101758475
+Heuristic pricing for node 4 , obj 0.09737031101667526
+Heuristic pricing for node 5 , obj 0.0
+Heuristic pricing for node 6 , obj 0.0
+Heuristic pricing for node 7 , obj 0.09737031101758475
+Heuristic pricing for node 8 , obj 0.0
+Heuristic pricing for node 9 , obj 0.0
+Heuristic pricing for node 10 , obj 0.0
+Heuristic pricing for node 11 , obj 0.0
+Heuristic pricing for node 12 , obj 0.0
+Heuristic pricing for node 13 , obj 9.094947017729282e-13
+Heuristic pricing for node 14 , obj 0.0
+Start Row Generation
+Start Column Generation
+Heuristic pricing for node 0 , obj 0.0
+Heuristic pricing for node 1 , obj 0.0
+Heuristic pricing for node 2 , obj 0.0
+Heuristic pricing for node 3 , obj 0.09737031101758475
+Heuristic pricing for node 4 , obj 0.09737031101667526
+Heuristic pricing for node 5 , obj 0.0
+Heuristic pricing for node 6 , obj 0.0
+Heuristic pricing for node 7 , obj 0.09737031101667526
+Heuristic pricing for node 8 , obj 0.0
+Heuristic pricing for node 9 , obj 0.0
+Heuristic pricing for node 10 , obj 0.0
+Heuristic pricing for node 11 , obj 0.0
+Heuristic pricing for node 12 , obj 0.0
+Heuristic pricing for node 13 , obj 0.0
+Heuristic pricing for node 14 , obj 0.0
+Start Row Generation
+Start Column Generation
+Exact pricing for node 0 , obj 0.0 , time 0.2403881549835205
+Exact pricing for node 1 , obj -2.999995558639057e-07 , time 0.2171792984008789
+Exact pricing for node 2 , obj 0.0 , time 0.25760865211486816
+Exact pricing for node 3 , obj 0.0 , time 0.3093719482421875
+Exact pricing for node 4 , obj 0.0 , time 0.2682309150695801
+Exact pricing for node 5 , obj 9.094947017729282e-13 , time 0.4166278839111328
+Exact pricing for node 6 , obj 0.0 , time 0.22913599014282227
+Exact pricing for node 7 , obj 0.0 , time 0.34873414039611816
+Exact pricing for node 8 , obj -2.9919465305283666e-07 , time 0.22458505630493164
+Exact pricing for node 9 , obj -3.2028947316575795e-07 , time 0.17587947845458984
+Exact pricing for node 10 , obj 0.0 , time 0.2969539165496826
+Exact pricing for node 11 , obj -3.3152718970086426e-07 , time 0.22311854362487793
+Exact pricing for node 12 , obj -2.7204350772080943e-07 , time 0.2616705894470215
+Exact pricing for node 13 , obj -6.366462912410498e-11 , time 0.17830133438110352
+Exact pricing for node 14 , obj 0.0 , time 0.20551824569702148
+The node has Lower Bound 100092.3331931989 and master objective 100092.33319472201
+Node is pruned.
+Total Column Generation Time: 4.0548765659332275
+Total Row Generation Time: 0.021791934967041016
+Total Exact Pricing Time: 3.853304147720337
+Node Solved using 3.6462318897247314 seconds.
+Have split and remove node with LB 99702.10886177422
+UB and LB: 100088.38842503325 99702.10886177422
+-------------------------------
+Select node with LP bound 100088.21899270924
+Continue to solve the incompletely solved node.
+Obligatory edges
+{0: set(), 1: set(), 2: set(), 3: set(), 4: set(), 5: set(), 6: set(), 7: set(), 8: set(), 9: set(), 10: set(), 11: set(), 12: set(), 13: set(), 14: set()}
+Forbidden edges
+{0: {0}, 1: {1}, 2: {2}, 3: {3}, 4: {4}, 5: {5}, 6: {6}, 7: {7}, 8: {8}, 9: {9}, 10: {10}, 11: {11}, 12: {12}, 13: {13}, 14: {13, 14}}
+Start Column Generation
+Heuristic pricing for node 0 , obj 3.9447696887436905
+Heuristic pricing for node 1 , obj 0.0
+Heuristic pricing for node 2 , obj 0.0
+Heuristic pricing for node 3 , obj 0.09737031101758475
+Heuristic pricing for node 4 , obj 0.0
+Heuristic pricing for node 5 , obj 0.0
+Heuristic pricing for node 6 , obj 0.0
+Heuristic pricing for node 7 , obj 0.09737031101667526
+Heuristic pricing for node 8 , obj 0.0
+Heuristic pricing for node 9 , obj 0.0
+Heuristic pricing for node 10 , obj 0.0
+Heuristic pricing for node 11 , obj 0.0
+Heuristic pricing for node 12 , obj 0.0
+Heuristic pricing for node 13 , obj 0.0
+Heuristic pricing for node 14 , obj 0.0
+Start Row Generation
+Start Column Generation
+Exact pricing for node 0 , obj 0.0 , time 0.18812108039855957
+Exact pricing for node 1 , obj -2.999995558639057e-07 , time 0.2872622013092041
+Exact pricing for node 2 , obj 0.0 , time 0.19956374168395996
+Exact pricing for node 3 , obj -9.094947017729282e-13 , time 0.22336769104003906
+Exact pricing for node 4 , obj 9.094947017729282e-13 , time 0.18758153915405273
+Exact pricing for node 5 , obj 0.0 , time 0.4020724296569824
+Exact pricing for node 6 , obj 0.0 , time 0.24956583976745605
+Exact pricing for node 7 , obj 0.0 , time 0.30605173110961914
+Exact pricing for node 8 , obj -2.9919465305283666e-07 , time 0.24730610847473145
+Exact pricing for node 9 , obj 0.0 , time 0.19580984115600586
+Exact pricing for node 10 , obj 0.0 , time 0.29204583168029785
+Exact pricing for node 11 , obj -3.3152718970086426e-07 , time 0.24178481101989746
+Exact pricing for node 12 , obj 0.0 , time 0.25454139709472656
+Exact pricing for node 13 , obj -5.911715561524034e-11 , time 0.22470736503601074
+Exact pricing for node 14 , obj 0.0 , time 0.26226282119750977
+The node has Lower Bound 100088.38842410246 and master objective 100088.38842503325
+Node is exactly solved.
+Update UB to 100088.38842410246
+Total Column Generation Time: 3.872685670852661
+Total Row Generation Time: 0.007334470748901367
+Total Exact Pricing Time: 3.7620444297790527
+Branch and price solved!
+[array([0., 1., 0.]), array([1.]), array([1., 0.]), array([0., 0., 1., 0., 0.]), array([0., 0., 0., 0., 0., 0., 0., 1., 0.]), array([1.]), array([1., 0., 0.]), array([0., 0., 0., 0., 0., 0., 1., 0.]), array([1., 0.]), array([0., 1.]), array([1.]), array([1.]), array([1.]), array([1., 0., 0.]), array([1., 0., 0., 0.])]
+100088.38842410246
+Total time 16.621044158935547
+-100216.1463219737
+[[ 0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  1.  1.]
+ [ 0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.]
+ [ 0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.]
+ [ 0.  0.  0.  0.  1.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.]
+ [ 0.  0.  0.  0.  0.  0.  0.  1.  0.  0.  0.  0.  0.  0.  0.]
+ [ 0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.]
+ [ 0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.]
+ [-0. -0.  0. -0. -0. -0.  1.  0.  1. -0. -0. -0. -0. -0. -0.]
+ [ 0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.]
+ [ 0.  0.  1.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.]
+ [ 0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.]
+ [ 0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.]
+ [ 0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.]
+ [ 0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.]
+ [ 0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.  0.]]

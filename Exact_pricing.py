@@ -24,7 +24,6 @@ class ExactPricingSolver:
         self.lambda_Xx = self.duals[self.data.n+len(self.C_set):]
         self.err = err
         self.save_path = save_path
-        
         self.threshold = 0.5
 
     def g(self, x):
@@ -119,12 +118,13 @@ class ExactPricingSolver:
                xk[j] = 0
         xk = np.delete(xk, i) # n-1 dim
 
-        # add initial constraint
+        # add initial constraints
         _, sk = self.g(xk)
         model.addConstr(z >= gp.quicksum((sk[j]+sl[j]) * x[j] for j in range(n-1)) + constant_g)
         xk[np.where(xk > 0.5)] = 1
         xk[np.where(xk <=0.5)] = 0
         model.addConstr(eta <= hl(d, xk, i) + gp.quicksum(rho(d, xk, i)[j]*x[j] for j in range(n-1)))
+
         xk = ((sk+sl) < 0) * 1
         _, sk = self.g(xk)
         model.addConstr(z >= gp.quicksum((sk[j]+sl[j]) * x[j] for j in range(n-1)) + constant_g)
@@ -139,7 +139,7 @@ class ExactPricingSolver:
         # for sigma in sigma_ls[len(sigma_ls)-100:]:
         for sigma in sigma_ls:
             sigma = eval(sigma)
-            if i not in sigma:
+            if i not in sigma: # in pricing problem for node i
                 s_test = evaluated_permutation[str(sigma)] + continuous_scores.quick_subgrad_2(self.data, i, sigma, self.C_set, self.lambda_C, self.lambda_Xx)
                 Violate_mtx.append(np.concatenate((s_test+sl, [-1]), 0))
         Violate_mtx = np.array(Violate_mtx)
@@ -181,7 +181,7 @@ class ExactPricingSolver:
         # supermodular constraint
         for s in evaluated_rho.keys():
             (i_, x_) = eval(s)
-            if i_ == i:
+            if i_ == i: # in pricing problem for node i
                  if eta_sol > evaluated_hl[s] + np.sum(evaluated_rho[s][j]*x_[j] for j in range(n-1))-self.err:
                    self.count_2 += 1
                    model.addConstr(eta <= evaluated_hl[s] + gp.quicksum(evaluated_rho[s][j]*x[j] for j in range(n-1)))
@@ -224,8 +224,12 @@ class ExactPricingSolver:
         self.time_2 = time.time()
 
         xk = np.array([x[k].X for k in range(n-1)])
+        # ensure integer (with feasibility tol)
+        xk[np.where(xk > 0.5)] = 1
+        xk[np.where(xk <=0.5)] = 0
         sk = self.g(xk)[1]
-        val = self.g(xk)[0] - self.h(xk)[0]
+        val1 = self.g(xk)[0] - self.h(xk)[0]
+        val = model.ObjVal
         x = np.insert(xk, i, 0)
 
         self.K[i] = np.vstack((self.K[i], x))
@@ -236,6 +240,8 @@ class ExactPricingSolver:
 
 
         if pricing_obj>1e-3:
+            print(val1, val)
+            print(xk)
             print(model.Status)
             print(x0, self.forb_edge, self.obl_edge)
             print('z', z.x)

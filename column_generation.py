@@ -68,7 +68,7 @@ def column_generation(bp, node, exact):
                 time_1 = time.time()
                 exactsolver = ExactPricingSolver(bp.data, bp.K, i,
                                                     init_pattern, duals, bp.C_set,
-                                                    1e-3, bp.regu_Lambda,
+                                                    1e-6, bp.regu_Lambda,
                                                     obl_edge, forb_edge,
                                                     bp.save_path_2)
                 bp.K, _, pricing_obj = exactsolver.solve()
