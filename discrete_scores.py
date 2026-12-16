@@ -1,130 +1,143 @@
 import numpy as np
+import pandas as pd
 from scipy.stats import entropy
+import math
 
 entropy_dict = {}
+small_set_cost_dict = {}
+evaluated_permutation_1 = {}
+evaluated_permutation_2 = {}
+evaluated_rho_1 = {}
+evaluated_rho_2 = {}
+
+# Repeated sample rows share one state vector and contribute their multiplicity to each marginal count.
+total_unique_states = None
+total_counts = None
+
+
+def clear_cache():
+    global total_unique_states, total_counts
+    entropy_dict.clear()
+    small_set_cost_dict.clear()
+    evaluated_permutation_1.clear()
+    evaluated_permutation_2.clear()
+    evaluated_rho_1.clear()
+    evaluated_rho_2.clear()
+    total_unique_states = None
+    total_counts = None
 
 def cost(d, J, i):
-    global entropy_dict
+    global entropy_dict, small_set_cost_dict, total_unique_states, total_counts
     J = J.tolist()
+
+    if total_unique_states is None:
+        total_unique_states, total_counts = np.unique(d.data, axis=0, return_counts = True)
+
+
+    if len(J) < 3:
+        key = (i, tuple(sorted(J)))
+        if key in small_set_cost_dict:
+            return small_set_cost_dict[key]
+
     ndata = d.ndata
     data = d.data
     if len(J) == 0:
         if str([i]) not in entropy_dict.keys():
-            unique_states_i, count_i = np.unique(data[:, [i]], axis=0, return_counts=True)
+            unique_states, inverse, _ = np.unique(total_unique_states[:,[i]], axis=0, return_counts=True, return_inverse=True)
+            count_i = np.bincount(inverse, weights=total_counts, minlength=len(unique_states)).astype(total_counts.dtype)
             probability_i = count_i / count_i.sum()
             entropy_dict[str([i])] = entropy(probability_i)
+        small_set_cost_dict[key] = entropy_dict[str([i])]
         return entropy_dict[str([i])]
 
     if str(sorted(J)) not in entropy_dict.keys():
-        unique_states_J, counts_J = np.unique(data[:, J], axis=0, return_counts=True)
+        unique_states, inverse, _ = np.unique(total_unique_states[:,J], axis=0, return_counts=True, return_inverse=True)
+        counts_J = np.bincount(inverse, weights=total_counts, minlength=len(unique_states)).astype(total_counts.dtype)
         probabilities_J = counts_J / counts_J.sum()
         entropy_dict[str(sorted(J))] = entropy(probabilities_J)
 
     iJ = J.copy()
     iJ = np.insert(iJ, 0, i).tolist()
     if str(sorted(iJ)) not in entropy_dict.keys():
-        unique_states_iJ, counts_iJ = np.unique(data[:, iJ], axis=0, return_counts=True)
+        unique_states, inverse, _ = np.unique(total_unique_states[:,iJ], axis=0, return_counts=True, return_inverse=True)
+        counts_iJ = np.bincount(inverse, weights=total_counts, minlength=len(unique_states)).astype(total_counts.dtype)
         probabilities_iJ = counts_iJ / counts_iJ.sum()
         entropy_dict[str(sorted(iJ))] = entropy(probabilities_iJ)
+    # The local likelihood cost per sample is the empirical conditional entropy H(i,J) - H(J).
+    val = entropy_dict[str(sorted(iJ))] - entropy_dict[str(sorted(J))]
 
-    return entropy_dict[str(sorted(iJ))] - entropy_dict[str(sorted(J))]
+    if len(J) < 3:
+        small_set_cost_dict[key] = val
 
-def G(d, J, i, C_set, lambda_c):
-    """
-    Calculate the G component (convex part) of the score for DCA.
-    Includes entropy and cluster penalties.
-    """
-    global entropy_dict
-    # J = J.tolist()
-    ndata = d.ndata
-    data = d.data
-    # entropy term
-    if len(J) == 0:
-        if str([i]) not in entropy_dict.keys():
-            unique_states_i, count_i = np.unique(data[:, [i]], axis=0, return_counts=True)
-            probability_i = count_i / count_i.sum()
-            entropy_dict[str([i])] = entropy(probability_i)
-        val = entropy_dict[str([i])]
-    else:
-        iJ = J.copy()
-        iJ = np.insert(iJ, 0, i).tolist()
-        if str(sorted(iJ)) not in entropy_dict.keys():
-            unique_states_iJ, counts_iJ = np.unique(data[:, iJ], axis=0, return_counts=True)
-            probabilities_iJ = counts_iJ / counts_iJ.sum()
-            entropy_dict[str(sorted(iJ))] = entropy(probabilities_iJ)
-        val = entropy_dict[str(sorted(iJ))]
-    # lambda_c term
-    for c_index in range(len(C_set)):
-        C = C_set[c_index]
-        add = 0
-        if i in C:
-            for j in J:
-                if j in C: 
-                    add = 1 # there is intersection between J and C
-            val += add * lambda_c[c_index] / ndata
-    return val
-
-def H(d, J, i, regu_Lambda):
-    """
-    Calculate the H component (concave part) of the score for DCA.
-    Includes entropy of parent set and regularization term (BIC penalty).
-    """
-    global entropy_dict
-    # J = J.tolist()
-    ndata = d.ndata
-    data = d.data
-    # entropy term
-    if len(J) == 0:
-        val = 0
-    else:
-        if str(sorted(J)) not in entropy_dict.keys():
-            unique_states_J, counts_J = np.unique(data[:, J], axis=0, return_counts=True)
-            probabilities_J = counts_J / counts_J.sum()
-            entropy_dict[str(sorted(J))] = entropy(probabilities_J)
-        val = entropy_dict[str(sorted(J))]
-    val -= regu_Lambda * (d.arity[i]-1) * np.prod([d.arity[j] for j in J]) / ndata
     return val
 
 
-def g(d, x, i, C_set, lambda_c):
-    """
-    Calculate the subgradient of G at point x.
-    """
-    global entropy_dict
+# Sort the parent weights excluding child i to form nested parent sets. Successive
+# entropy increments give a subgradient. g adds the dual terms and returns (value, subgradient).
+def g(d, x, i, C_set, lambda_c, lambda_Xx):
+    global entropy_dict, evaluated_permutation_1
+    n = d.n
     sigma = np.argsort(-x).tolist()
-    s = quick_subgrad_1(d, i, sigma) + quick_subgrad_2(d, i, sigma, C_set, lambda_c)
+    for k in range(n-1):
+        if sigma[k] >= i:
+            sigma[k] += 1 # index is count without i
+    if str(sigma) in evaluated_permutation_1.keys():
+        s1 = evaluated_permutation_1[str(sigma)]
+    else:
+        s1 = quick_subgrad_1(d, i, sigma)
+        evaluated_permutation_1[str(sigma)] = s1
+    s2 = quick_subgrad_2(d, i, sigma, C_set, lambda_c, lambda_Xx)
+    s = s1 + s2
     return np.dot(x, s)+entropy_dict[str([i])], s
 
-def quick_subgrad_1(d, i, sigma_origin):
-    """
-    Helper to calculate subgradient for the entropy part of G.
-    """
-    global entropy_dict
+# Evaluate the joint-entropy extension alone for cuts in the exact model, which adds the master dual terms explicitly.
+def g1(d, x, i):
+    global entropy_dict, evaluated_permutation_1, total_unique_states, total_counts
+    n = d.n
+    sigma = np.argsort(-x).tolist()
+    for k in range(n-1):
+        if sigma[k] >= i:
+            sigma[k] += 1 # index is count without i
+    if str(sigma) in evaluated_permutation_1.keys():
+        s = evaluated_permutation_1[str(sigma)]
+    else:
+        s = quick_subgrad_1(d, i, sigma)
+        evaluated_permutation_1[str(sigma)] = s
+    return np.dot(x, s)+entropy_dict[str([i])], s
+    
+
+# Build marginal counts from large prefixes down to small ones, then take forward
+# entropy differences along the same order to fill the subgradient coordinates.
+def quick_subgrad_1(d, i, sigma):
+    global entropy_dict, total_unique_states, total_counts
     n = d.n
     ndata = d.ndata
     data = d.data
 
-    sigma = sigma_origin.copy()
-    for k in range(n-1):
-        if sigma[k] >= i:
-            sigma[k] += 1 # k is the real index in the dataset
-    permuted_data = data[:, sigma]
-    permuted_data = np.concatenate((data[:,[i]], permuted_data), axis=1)
     sigma_full = np.insert(sigma,0,i).tolist() # index iJ
 
+    total_unique_used = False
+    unique_states_df = None
+    for k in range(n-1, -1, -1):
+        iJ = sigma_full[:k+1]
+        if str(sorted(iJ)) not in entropy_dict.keys():
+            if total_unique_used == False:
+                unique_states_arr, inverse = np.unique(total_unique_states[:, iJ], axis=0, return_inverse=True)
+                unique_states_df = pd.DataFrame(unique_states_arr, columns=iJ)
+                counts = np.bincount(inverse, weights=total_counts, minlength=len(unique_states_arr)).astype(total_counts.dtype)
+                total_unique_used = True
+            else:
+                reduced_states = unique_states_df.loc[:, iJ].to_numpy()
+                unique_states_arr, inverse = np.unique(reduced_states, axis=0, return_inverse=True)
+                unique_states_df = pd.DataFrame(unique_states_arr, columns=iJ)
+                counts = np.bincount(inverse, weights=counts, minlength=len(unique_states_arr)).astype(counts.dtype)
+            probabilities = counts / counts.sum()
+            entropy_dict[str(sorted(iJ))] = entropy(probabilities)
+    
     s1 = np.zeros(n-1)
-    if str([i]) not in entropy_dict.keys():
-        unique_states_i, count_i = np.unique(data[:, [i]], axis=0, return_counts=True)
-        probability_i = count_i / count_i.sum()
-        entropy_dict[str([i])] = entropy(probability_i)
     prev = entropy_dict[str([i])]
     for k in range(1, n):
-        if str(sorted(sigma_full[:k+1])) not in entropy_dict.keys():
-            unique_states, counts = np.unique(permuted_data[:, :k+1], axis=0, return_counts=True)
-            probabilities = counts / counts.sum()
-            entropy_dict[str(sorted(sigma_full[:k+1]))] = entropy(probabilities)
         current = entropy_dict[str(sorted(sigma_full[:k+1]))]
-
         if sigma[k-1] > i:
             s1[sigma[k-1]-1] = current - prev
         else:
@@ -132,16 +145,11 @@ def quick_subgrad_1(d, i, sigma_origin):
         prev = current
     return s1
 
-def quick_subgrad_2(d, i, sigma_origin, C_set, lambda_c):
-    """
-    Helper to calculate subgradient for the cluster penalty part of G.
-    """
+def quick_subgrad_2(d, i, sigma, C_set, lambda_c, lambda_Xx):
     n = d.n
     ndata = d.ndata
-    sigma = sigma_origin.copy()
-    for k in range(n-1):
-        if sigma[k] >= i:
-            sigma[k] += 1
+    lambda_Xx = np.array([lambda_Xx]).reshape(d.n,d.n)
+
     s2 = np.zeros(n-1)
     prev = 0
     for k in range(1, n):
@@ -155,35 +163,49 @@ def quick_subgrad_2(d, i, sigma_origin, C_set, lambda_c):
                         add = 1
                 current += add * lambda_c[c_index]/ndata
         if sigma[k-1] > i:
-            s2[sigma[k-1]-1] += current - prev
+            s2[sigma[k-1]-1] += current - prev + lambda_Xx[i,sigma[k-1]]/ndata
         else:
-            s2[sigma[k-1]] += current - prev
+            s2[sigma[k-1]] += current - prev + lambda_Xx[i,sigma[k-1]]/ndata
         prev = current
     return s2
 
+# At a binary family J, h is H(J) minus its BIC penalty divided by the sample count.
+# Consequently g - h includes conditional entropy and a positive parameter penalty.
 def h(d, x, i, regu_Lambda):
-    """
-    Calculate the subgradient of H at point x.
-    """
-    global entropy_dict
+    global entropy_dict, evaluated_permutation_2, total_unique_states, total_counts
     n = d.n
     ndata = d.ndata
     data = d.data
-    
     sigma = np.argsort(-x).tolist()
     for k in range(n-1):
         if sigma[k] >= i:
-            sigma[k] += 1 # k is the real index in the dataset
-    permuted_data = data[:, sigma]
+            sigma[k] += 1
+    if str(sigma) in evaluated_permutation_2.keys():
+        y = evaluated_permutation_2[str(sigma)]
+        return np.dot(x, y)- regu_Lambda/ndata*(d.arity[i]-1), y
+    
+    total_unique_used = False
+    unique_states_df = None
+    for k in range(n-1, 0, -1):
+        J = sigma[:k]
+        if str(sorted(J)) not in entropy_dict.keys():
+            if total_unique_used == False:
+                unique_states_arr, inverse = np.unique(total_unique_states[:, J], axis=0, return_inverse=True)
+                unique_states_df = pd.DataFrame(unique_states_arr, columns=J)
+                counts = np.bincount(inverse, weights=total_counts, minlength=len(unique_states_arr)).astype(total_counts.dtype)
+                total_unique_used = True
+            else:
+                reduced_states = unique_states_df.loc[:, J].to_numpy()
+                unique_states_arr, inverse = np.unique(reduced_states, axis=0, return_inverse=True)
+                unique_states_df = pd.DataFrame(unique_states_arr, columns=J)
+                counts = np.bincount(inverse, weights=counts, minlength=len(unique_states_arr)).astype(counts.dtype)
+            probabilities = counts / counts.sum()
+            entropy_dict[str(sorted(J))] = entropy(probabilities)
+        
     y = np.zeros(n-1)
     prev = 0
     for k in range(1, n):
-        if str(sorted(sigma[:k])) not in entropy_dict.keys():
-            unique_states, counts = np.unique(permuted_data[:, :k], axis=0, return_counts=True)
-            probabilities = counts / counts.sum()
-            entropy_dict[str(sorted(sigma[:k]))] = entropy(probabilities)
         current = entropy_dict[str(sorted(sigma[:k]))]
-
         if sigma[k-1] > i:
             y[sigma[k-1]-1] = current - prev
         else:
@@ -201,65 +223,82 @@ def h(d, x, i, regu_Lambda):
             y[sigma[k]] -= penalty
         prev = current
 
+    evaluated_permutation_2[str(sigma)] = y
     return np.dot(y, x) - regu_Lambda/ndata*(d.arity[i]-1), y
 
-def linear_subgrad(d, i, regu_Lambda):
-    """
-    Calculate the linear term added to monotonize H(J) for discrete data.
-    """
-    global entropy_dict
+def get_key(i, x):
+    # Convert x to a tuple of integers (0 or 1) to ensure stable keys
+    # regardless of float precision or numpy types.
+    if isinstance(x, list):
+        x_canonical = tuple(int(round(xi)) for xi in x)
+    else:
+        x_canonical = tuple(int(round(xi)) for xi in x)
+    return str((i, x_canonical))
+
+def rho(d, x, i, regu_Lambda):
+    # rho_j(J) = H(J U {j}) - H(J)
+    global entropy_dict, evaluated_rho_1
+    key = get_key(i, x)
+    if key in evaluated_rho_1.keys():
+        return evaluated_rho_1[key]
+    n = d.n
     data = d.data
     ndata = d.ndata
+
+    rho = np.zeros(n-1)
+    x_full = np.insert(x, i, 0)
+    J = np.where(x_full>0.5)[0].tolist()
+    if str(sorted(J)) not in entropy_dict.keys():
+        unique_states_J, counts_J = np.unique(data[:, J], axis=0, return_counts=True)
+        probabilities_J = counts_J / counts_J.sum()
+        entropy_dict[str(sorted(J))] = entropy(probabilities_J)
+    H_J = entropy_dict[str(sorted(J))] - regu_Lambda/ndata*(d.arity[i]-1)*math.prod([d.arity[j] for j in J])
+
+    for j in range(n-1):
+        Jj = J.copy()
+        if j < i and j not in Jj:
+            Jj.append(j)
+        if j >= i and j+1 not in Jj:
+            Jj.append(j+1)
+        if str(sorted(Jj)) not in entropy_dict.keys():
+            unique_states_Jj, counts_Jj = np.unique(data[:, Jj], axis=0, return_counts=True)
+            probabilities_Jj = counts_Jj / counts_Jj.sum()
+            entropy_dict[str(sorted(Jj))] = entropy(probabilities_Jj) 
+        rho[j] = (entropy_dict[str(sorted(Jj))] 
+        - regu_Lambda/ndata*(d.arity[i]-1)*math.prod([d.arity[j] for j in Jj])) - H_J
+    evaluated_rho_1[key] = rho
+    return rho
+
+def rho2(d, x, i, regu_Lambda):
+    # rho2_j(J) = H(J) - H(J-{j})
+    global entropy_dict, evaluated_rho_2
+    key = get_key(i, x)
+    if key in evaluated_rho_2.keys():
+        return evaluated_rho_2[key]
     n = d.n
+    data = d.data
+    ndata = d.ndata
 
-    data = np.delete(data,i,1)
-    N = list(range(n-1)) # ground set
-    
-    if str(N) not in entropy_dict.keys():
-        unique_states, counts = np.unique(data[:, N], axis=0, return_counts=True)
-        probabilities = counts / counts.sum()
-        entropy_dict[str(N)] = entropy(probabilities)
-    H_N = entropy_dict[str(N)]
-    full_penalty = regu_Lambda/ndata * (d.arity[i]-1)
-    for k in range(n):
-        if k != i:
-            full_penalty  = full_penalty * d.arity[k]
-
-    subgrad = np.zeros(n-1)
-    for j in list(range(n-1)):
-        Nj = N.copy() # N - {j} for j in J
-        Nj.remove(j)
-        if str(Nj) not in entropy_dict.keys():
-            unique_states, counts = np.unique(data[:, Nj], axis=0, return_counts=True)
-            probabilities = counts / counts.sum()
-            entropy_dict[str(Nj)] = entropy(probabilities)
-        subgrad[j] = entropy_dict[str(Nj)] - H_N
-        # deal with the penalty term
-        if j >= i:
-            subgrad[j] += full_penalty * (1 - 1/d.arity[j+1])
-        else:
-            subgrad[j] += full_penalty * (1 - 1/d.arity[j])
-    return subgrad
-
-def h_linear(d, x, i):
-    # hl = h(x) + sl*x
-    """
-    Calculate the linearized version of H: hl = h(x) + sl*x.
-    """
-    global entropy_dict
-    func_val, func_subgrad = h(d, x, i)
-    sl = linear_subgrad(d, i)
-    return func_val + np.dot(sl.T, x), func_subgrad+sl
-
-def rho(d, x, i, j):
-    """
-    Calculate the discrete derivative (gain) of h_linear when adding an element j to the set defined by x.
-    rho_j(S) = hl(S U {j}) - hl(S)
-    """
-    global entropy_dict
-    xj = x.copy()
-    xj[j] = 1 # S union j
-    return h_linear(d, xj, i)[0] - h_linear(d, x, i)[0]
-
-
+    x_full = np.insert(x, i, 0)
+    J = np.where(x_full>0.5)[0].tolist()
+    if str(sorted(J)) not in entropy_dict.keys():
+        unique_states_J, counts_J = np.unique(data[:, J], axis=0, return_counts=True)
+        probabilities_J = counts_J / counts_J.sum()
+        entropy_dict[str(sorted(J))] = entropy(probabilities_J)
+    H_J = entropy_dict[str(sorted(J))] - regu_Lambda/ndata*(d.arity[i]-1)*math.prod([d.arity[j] for j in J])
+    rho = np.zeros(n-1)
+    for j in range(n-1):
+        Jj = J.copy()
+        if j<i and j in Jj:
+            Jj.remove(j)
+        if j>=i and j+1 in Jj:
+            Jj.remove(j+1)
+        if str(sorted(Jj)) not in entropy_dict.keys():
+            unique_states_Jj, counts_Jj = np.unique(data[:, Jj], axis=0, return_counts=True)
+            probabilities_Jj = counts_Jj / counts_Jj.sum()
+            entropy_dict[str(sorted(Jj))] = entropy(probabilities_Jj)
+        rho[j] = H_J - (entropy_dict[str(sorted(Jj))]
+                        - regu_Lambda/ndata*(d.arity[i]-1)*math.prod([d.arity[j] for j in Jj]))
+    evaluated_rho_2[key] = rho
+    return rho
 

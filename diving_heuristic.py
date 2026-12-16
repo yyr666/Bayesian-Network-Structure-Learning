@@ -1,35 +1,56 @@
 import numpy as np
 import time
+from gurobipy import GRB
 from master_problem import MasterProblem
 from dca_solver import DCASolver
 from separation_problem import SeparationProblem
-from utils import initialize_K
-from Exact_pricing import ExactPricingSolver
+# from utils import initialize_K
+from node import Node
 
 
+# Build a starting incumbent before processing the root. Family fixings live only
+# in the dive, while the columns and cluster cuts it finds are available at the root.
 class DivingHeuristic:
-    def __init__(self, data, regu_Lambda, method, save_path):
-        
-        self.data = data
-        self.regu_Lambda = regu_Lambda
-        self.method = method
-        self.K = None # represent the set of candidate parent sets
-        self.C_set = [] # cluster set
-        self.save_path_1 = save_path + '.txt' # for saving algorithm outputs
+    def __init__(self, bp):
+        self.bp = bp
+        self.data = bp.data
+        self.regu_Lambda = bp.regu_Lambda
+        self.method = bp.method
+        # self.K = None # represent the set of candidate parent sets
+        # self.C_set = [] # cluster set
+        self.save_path_1 = bp.save_path_1 # for saving algorithm outputs
         # self.save_path_2 = save_path + '_diving_GurobiLog.txt' # for saving Gurobi outputs
         self.evaluation_time = 0
         self.separation_time = 0
         self.pricing_time = 0
         
 
-    def diving_heuristic_solve(self):
+    # After the last fixing, separate again on the fully fixed master before accepting its objective.
+    def certify_fixed_solution(self, node_fixed, diving_node):
+        while True:
+            self.bp.check_time_limit()
+            mp = MasterProblem(self.bp, node_fixed, diving_node)
+            master_model, X, x = mp.solve()
+            if master_model.Status == GRB.INFEASIBLE:
+                return None, None
+            if master_model.Status != GRB.OPTIMAL:
+                raise RuntimeError('Diving master problem did not solve to optimality')
+
+            sol_X = [np.array([var.X for var in var_list]) for var_list in X]
+            sp = SeparationProblem(sol_X, self.bp.K, self.bp.C_set)
+            have_new_cluster, self.bp.C_set = sp.solve()
+            if not have_new_cluster:
+                return master_model.ObjVal, sol_X
+
+
+    # Return the fixed master's objective and family weights, or (None, None) if a fixing makes it infeasible.
+    def diving_heuristic_solve(self): # once fix an x_iJ for one i
         
         d = self.data
         n = d.n
         ndata = d.ndata
         regu_Lambda = self.regu_Lambda
         self.LP_obj_history = []
-        self.K = initialize_K(d) # initialize the candidate parent sets
         pricing_err = 1e-3 # for determining negative reduced cost
         # clean the log file
         # with open(self.save_path_2, 'w') as f2:
@@ -37,6 +58,13 @@ class DivingHeuristic:
 
         node_fixed = {} # {i: [0,1,0,0]} means choosing the second pattern for i
         fixed_length = 0 # how many nodes have fixed
+        diving_node = Node({}, {}, {})
+        for i in range(self.data.n):
+            diving_node.obligatory_parent[i] = set()
+            diving_node.forbid_parent[i] = set()
+            diving_node.descendants[i] = set()
+        for i in range(self.data.n):
+            diving_node.forbid_parent[i].add(i)
         '''
         Start diving heuristic procedure
         '''
@@ -52,9 +80,12 @@ class DivingHeuristic:
             '''
             while True:
                 # solve master problem
-                mp = MasterProblem(d, self.K, self.C_set, regu_Lambda, 
-                                   None, node_fixed, None, None)
+                mp = MasterProblem(self.bp, node_fixed, diving_node)
                 master_model, X, x = mp.solve()
+                if master_model.Status == GRB.INFEASIBLE:
+                    return None, None
+                if master_model.Status != GRB.OPTIMAL:
+                    raise RuntimeError('Diving master problem did not solve to optimality')
                 sol_X = [np.array([var.X for var in var_list]) for var_list in X]
 
                 available_choice = {} # choice of patterns for initialization in DCA
@@ -67,22 +98,16 @@ class DivingHeuristic:
                     if rc_negative[i]: # negative reduced cost
                         print('Solve pricing for node ', i)
                         init_choice = available_choice[i]
-                        init_pattern = self.K[i][init_choice,:] # for warm-start initialization in DCA
+                        init_pattern = self.bp.K[i][init_choice,:] # DCASolver currently starts from a random vector.
 
-                        if self.method=='DCA': 
-                            dcasolver = DCASolver(d, self.K, i, init_pattern, 
-                                                  duals, self.C_set, 1e5, 1e5, 1e-6, 1e-4, 
-                                                  regu_Lambda, None, None)
-                            self.K, pattern, pricing_obj, eval_time = dcasolver.solve()
-                        if self.method=='Exact':
-                            exactsolver = ExactPricingSolver(d, self.K, i, init_pattern, duals, 
-                                                             self.C_set, 1e5, 1e-6, regu_Lambda)
-                            self.K, pattern, pricing_obj, eval_time = exactsolver.solve()
+                        dcasolver = DCASolver(self.bp, i, init_pattern, duals,
+                                                diving_node.obligatory_parent, diving_node.forbid_parent)
+                        self.bp.K, pattern, pricing_obj, eval_time = dcasolver.solve()
                         
                         self.evaluation_time += eval_time # total evaluation time in Lovasz extension functions
                         
-                        unique_indices = np.unique(self.K[i],axis=0,return_index=True)[1] # avoid repetition
-                        self.K[i] = self.K[i][np.sort(unique_indices)]
+                        unique_indices = np.unique(self.bp.K[i],axis=0,return_index=True)[1] # avoid repetition
+                        self.bp.K[i] = self.bp.K[i][np.sort(unique_indices)]
                         rc_negative[i] = pricing_obj < -pricing_err
                         pricing_history[i] = round(pricing_obj,2)
 
@@ -102,13 +127,16 @@ class DivingHeuristic:
             print('***********begin separation***********')
             while True:
                 
-                mp = MasterProblem(d,self.K,self.C_set,regu_Lambda, None, 
-                                   node_fixed, None, None)
+                mp = MasterProblem(self.bp, node_fixed, diving_node)
                 master_model, X, x = mp.solve()
+                if master_model.Status == GRB.INFEASIBLE:
+                    return None, None
+                if master_model.Status != GRB.OPTIMAL:
+                    raise RuntimeError('Diving master problem did not solve to optimality')
                 sol_X = [np.array([var.X for var in var_list]) for var_list in X]
                 
-                sp = SeparationProblem(sol_X, self.K, self.C_set)
-                have_new_cluster, self.C_set = sp.solve()
+                sp = SeparationProblem(sol_X, self.bp.K, self.bp.C_set)
+                have_new_cluster, self.bp.C_set = sp.solve()
                 if not have_new_cluster: # no violation of the constraints
                     break
             separation_part_end_time = time.time()
@@ -116,7 +144,7 @@ class DivingHeuristic:
             obj = master_model.objVal # objective for the lastly solved RMLP
             self.LP_obj_history.append(round(obj, 2))
 
-            # round the largest fractional solution x to 1
+            # Choose the largest positive family weight among unfixed variables and commit that variable to its parent set.
             best_val = 0
             for i in range(len(sol_X)):
                     if i not in node_fixed.keys(): # only for unfixed node
@@ -134,40 +162,35 @@ class DivingHeuristic:
                     v[k_] = 0
             node_fixed[i] = v
 
+            best_pattern = self.bp.K[i][k]
+            for j in range(len(best_pattern)):
+                if best_pattern[j] > 0.5:
+                    diving_node.obligatory_parent[i].add(j)
+                    diving_node.set_hierarchy(i, j)
+                    # print('set hierarchy for ', i, '<-', j)
+
             fixed_length = len(node_fixed.keys())
             if fixed_length==n:
                 break
 
-        return self.K, self.C_set, obj, sol_X
+        return self.certify_fixed_solution(node_fixed, diving_node)
         
         
     
     def print_result(self):
         d = self.data
         n = d.n
-        f = open(self.save_path_1, 'w')
-        print('Number of Patterns for each node')
-        f.write('Number of Patterns for each node\n')
-        for i in range(n):
-            print(len(self.K[i]),end=' ')
-            f.write(str(len(self.K[i])) + ' ')
-        print()
-        f.write('\n')
-        print('Number of clusters: ', len(self.C_set))
-        f.write('Number of clusters: ' + str(len(self.C_set)))
-        f.write('\n')
-        print('Graph:\n', self.graph)
-        print('LP objective history:\n', self.LP_obj_history)
-        # print('IP objective history:\n', self.IP_obj_history)
-        print('BIC score: ', round(self.BIC_score, 2))
-        print('Evaluation time in DCA: ', self.evaluation_time)
-        f.write('Graph:\n' + str(self.graph) + '\n')
-        f.write('LP objective history:\n' + str(self.LP_obj_history) + '\n')
-        # f.write('IP objective history:\n' + str(self.IP_obj_history) + '\n')
-        f.write('BIC score: ' + str(round(self.BIC_score, 2)) + '\n')
-        f.write('Evaluation time in DCA: ' + str(round(self.evaluation_time,2)) + '\n')
-        f.write('Pricing time: ' + str(round(self.pricing_time,2)) + '\n')
-        f.write('Separation time: ' + str(round(self.separation_time,2)) + '\n')
-        f.write('Find cycle time: ' + str(round(self.findcycle_time,2)) + '\n')
-        return f
+        self.bp.present('Number of Patterns for each node')
+        pattern_counts = ' '.join(str(len(self.bp.K[i])) for i in range(n))
+        self.bp.present(pattern_counts)
+        self.bp.present(f'Number of clusters: {len(self.bp.C_set)}')
+        self.bp.present(f'Graph:\n{self.graph}')
+        self.bp.present(f'LP objective history:\n{self.LP_obj_history}')
+        # self.bp.present(f'IP objective history:\n{self.IP_obj_history}')
+        self.bp.present(f'BIC score: {round(self.BIC_score, 2)}')
+        self.bp.present(f'Evaluation time in DCA: {round(self.evaluation_time, 2)}')
+        self.bp.present(f'Pricing time: {round(self.pricing_time, 2)}')
+        self.bp.present(f'Separation time: {round(self.separation_time, 2)}')
+        self.bp.present(f'Find cycle time: {round(self.findcycle_time, 2)}')
+        return self.bp.f
         

@@ -1,5 +1,6 @@
 import copy
 from master_problem import MasterProblem
+from node import Node
 
 def branching_rule(bp, node):
     """
@@ -17,9 +18,9 @@ def branching_rule(bp, node):
     Returns:
         tuple: (best_i, best_j) representing the edge j -> i to branch on.
     """
-    print('=======Start Strong Branching=========')
-    bp.f.write('=======Start Strong Branching=========\n')
-    # decision to fix best_i <- best_j
+    bp.present('=======Start Strong Branching=========')
+    # Probe the current node's restricted master using its existing columns and cuts.
+    # If no edge has a pair of optimal trial LPs, (None, None) tells split_node to return.
     best_i = None
     best_j = None
     print(node.sol_x)
@@ -32,30 +33,38 @@ def branching_rule(bp, node):
             if (j not in node.obligatory_parent[i]
                 and j not in node.forbid_parent[i]):
                 # forbid i <- j
-                obl_edge = node.obligatory_parent
+                obl_edge = copy.deepcopy(node.obligatory_parent)
                 forb_edge = copy.deepcopy(node.forbid_parent)
                 forb_edge[i].add(j)
-                mp = MasterProblem(bp.data, bp.K, bp.C_set, bp.regu_Lambda, bp.save_path_2,
-                            None, obl_edge, forb_edge)
+                desc = copy.deepcopy(node.descendants)
+                temp_node = Node(obl_edge, forb_edge, desc)
+                # mp = MasterProblem(bp.data, bp.K, bp.C_set, bp.regu_Lambda, bp.save_path_2,
+                            # None, obl_edge, forb_edge)
+                mp = MasterProblem(bp, None, temp_node)
                 master_model, X, x = mp.solve()
-                # if master_model.Status==2: # optimal
-                delta_1 = max(node.val - master_model.objVal, 0)
-                # fix i <- j
-                obl_edge = copy.deepcopy(node.obligatory_parent)
-                obl_edge[i].add(j)
-                forb_edge = node.forbid_parent
-                mp = MasterProblem(bp.data, bp.K, bp.C_set, bp.regu_Lambda, bp.save_path_2,
-                                None, obl_edge, forb_edge)
-                master_model, X, x = mp.solve()
-                    # if master_model.Status==2: # optimal
-                delta_2 = max(node.val - master_model.objVal, 0)
-                if delta_1 * delta_2 >= best_score:
-                    best_score = delta_1 * delta_2
-                    best_i = i
-                    best_j = j
-    print('Strong branching found (i, j): ', best_i, best_j)
-    bp.f.write('Strong branching found (i, j): '+str(best_i)+'<-'+str(best_j)+'\n')
-    print('================================')
-    bp.f.write('=============================\n')
+                if master_model.Status==2: # optimal
+                    # Measure each trial LP against the current node bound. Both trial LPs must solve optimally to score an edge.
+                    delta_1 = max(master_model.objVal - node.val, 0)
+                    # fix i <- j
+                    obl_edge = copy.deepcopy(node.obligatory_parent)
+                    obl_edge[i].add(j)
+                    forb_edge = copy.deepcopy(node.forbid_parent)
+                    desc = copy.deepcopy(node.descendants)
+                    temp_node = Node(obl_edge, forb_edge, desc)
+                    temp_node.set_hierarchy(i, j)
+                    # mp = MasterProblem(bp.data, bp.K, bp.C_set, bp.regu_Lambda, bp.save_path_2,
+                                    # None, obl_edge, forb_edge)
+                    mp = MasterProblem(bp, None, temp_node)
+                    master_model, X, x = mp.solve()
+                    if master_model.Status==2: # optimal
+                        delta_2 = max(master_model.objVal - node.val, 0)
+                        if delta_1 * delta_2 >= best_score:
+                            best_score = delta_1 * delta_2
+                            best_i = i
+                            best_j = j
+    bp.present(f'Strong branching found (i, j): {best_i}<-{best_j}')
+    bp.present('=============================')
     return best_i, best_j
+
+
 

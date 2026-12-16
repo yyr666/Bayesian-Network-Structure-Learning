@@ -6,39 +6,27 @@ import discrete_scores
 import math
 
 
+# Build the restricted master for one search node. Its LP supplies pricing duals,
+# and its binary version searches the current family pool for an incumbent.
 class MasterProblem:
-    """
-    Class to define and solve the Restricted Master Problem (RMP) in Column Generation.
-    The RMP selects the best combination of parent sets (patterns) for each node to minimize total score,
-    subject to structural constraints (acyclicity approximations via clusters) and branching constraints.
-    """
-    def __init__(self, data, K, C_set, regu_Lambda, save_path, node_fixed, obl_edge, forb_edge):
-        """
-        Initialize the Master Problem.
 
-        Args:
-            data: Data object containing dataset and metadata.
-            K (dict): Dictionary of candidate parent sets (patterns) for each node. K[i] is a matrix where each row is a parent set.
-            C_set (list): List of clusters (subsets of nodes) used for cycle elimination constraints.
-            regu_Lambda (float): Regularization parameter.
-            save_path (str): Path to save logs/outputs.
-            node_fixed (dict or None): Constraints for fixing specific patterns (used in diving heuristic).
-            obl_edge (dict): Obligatory edges {i: {j}} means j->i is required.
-            forb_edge (dict): Forbidden edges {i: {j}} means j->i is forbidden.
-        """
-        self.data = data
-        self.data_type = data.data_type
-        self.K = K
-        self.C_set = C_set
-        self.regu_Lambda = regu_Lambda
-        self.save_path = save_path
+
+    def __init__(self, bp, node_fixed, node, integer=False):
+        
+        self.data = bp.data
+        self.data_type = bp.data.data_type
+        self.K = bp.K
+        self.C_set = bp.C_set
+        self.regu_Lambda = bp.regu_Lambda
+        self.save_path = bp.save_path_2
         self.model = None
         self.X = None
         self.x = None
         self.sol_X = None
-        self.node_fixed = node_fixed
-        self.obl_edge = obl_edge
-        self.forb_edge = forb_edge
+        self.node_fixed = node_fixed # for diving heuristic
+        self.obl_edge = node.obligatory_parent
+        self.forb_edge = node.forbid_parent
+        self.integer = integer
 
     def define_master_problem(self):
         """
@@ -58,7 +46,7 @@ class MasterProblem:
             cost_dic[i] = []
             for j in range(k):
                 J = np.where(self.K[i][j, :] == 1)[0]
-                # Calculate local score (BIC etc.)
+                # For node i, the BIC penalty counts |J| slopes or (arity[i] - 1) * prod(arity[j] for j in J) parameters.
                 if self.data_type=='C':
                     cost_dic[i].append(cost(self.data, J, i) * ndata / 2 
                                        + (1 + np.log(2 * np.pi)) * ndata / 2 
@@ -79,44 +67,45 @@ class MasterProblem:
         # Define variables
         # pattern choice variable X[i][j]: fraction of choosing j-th parent set for node i
         self.X = [] # 2-dim array for variables
+        vtype = GRB.BINARY if self.integer else GRB.CONTINUOUS
         for i in range(n):
             var_list = []
             for j in range(len(self.K[i])):
-                var = self.model.addVar(lb=0, vtype=GRB.CONTINUOUS, name=f'X{i}[{j}]')
+                var = self.model.addVar(lb=0, vtype=vtype, name=f'X{i}[{j}]')
                 var_list.append(var)
             self.X.append(var_list)
         
         # edge variables x[i, j]: existence of edge j -> i
-        self.x = self.model.addVars(range(n), range(n), lb=0, ub=1, vtype=GRB.CONTINUOUS, name="x")
+        self.x = self.model.addVars(range(n), range(n), lb=0, ub=1, vtype=vtype, name="x")
 
         if self.node_fixed is not None:
-        # For diving heuristic, add bound to node fixed
+            # A dive fixes an entire family X[i][k]. Tree branches fix individual edges x[i,j] below.
             for i in self.node_fixed.keys():
                 j = np.where(self.node_fixed[i]==1)[0][0]
                 self.X[i][j].lb = 1
-        else:
-            # For branch and price, add bound to fixed (obligate or forbid) edge
-            for i in self.obl_edge.keys():
-                for j in self.obl_edge[i]:
-                    self.x[i,j].lb = 1
-            for i in self.forb_edge.keys():
-                for j in self.forb_edge[i]:
-                    self.x[i,j].ub = 0
+        # else:
+        # For branch and price, add bound to fixed (obligate or forbid) edge
+        for i in self.obl_edge.keys():
+            for j in self.obl_edge[i]:
+                self.x[i,j].lb = 1
+        for i in self.forb_edge.keys():
+            for j in self.forb_edge[i]:
+                self.x[i,j].ub = 0
 
-        # Define objective: Minimize total score
+        # Minimize the sum of local family costs weighted by X. The runner converts this objective to reported BIC.
         total_cost = gp.quicksum(self.X[i][j] * cost_dic[i][j] 
                                  for i in range(n) for j in range(len(self.K[i])))
         self.model.setObjective(total_cost, GRB.MINIMIZE)
 
-        # Define constraints
+        # Pricing reads duals in the same order as these rows: convexity, clusters, then edge links.
         # Convexity constraint: Sum of pattern probabilities for each node must be 1
         for i in range(n):
             self.model.addConstr(gp.quicksum(self.X[i][k] for k in range(len(self.K[i])))
                                   == 1, name=f'one[{i}]')
 
         # Cluster constraints: Prohibit cycles within defined clusters
-        # If a cluster C has k nodes, the subgraph induced by C can have at most k-1 edges (if acyclic)
-        # However, here the constraint is formulated differently, possibly based on specific cutting planes.
+        # At least one member of C must choose a parent set disjoint from C.
+        # Each chosen family contributes at most once, even if it has several parents in C.
         for C_index in range(len(self.C_set)):
             C = self.C_set[C_index]
             cluster = gp.quicksum(self.X[i][k] for i in C 
@@ -136,7 +125,7 @@ class MasterProblem:
                 self.model.addConstr(self.x[i, j] == 
                                      gp.quicksum([self.X[i][k] for k in contain_j]), name=f'edge[{i}, {j}]')
 
-    def solve(self):
+    def solve(self, callback=None, time_limit=None):
         """
         Solve the Master Problem.
 
@@ -146,7 +135,13 @@ class MasterProblem:
             x: The edge variables.
         """
         d = self.data
-        self.define_master_problem()
-        self.model.optimize()
+        if self.model is None or self.X is None or self.x is None:
+            self.define_master_problem()
+        if time_limit is not None:
+            self.model.Params.TimeLimit = max(1e-3, time_limit)
+        if callback is None:
+            self.model.optimize()
+        else:
+            self.model.optimize(callback)
         return self.model, self.X, self.x
 

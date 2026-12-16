@@ -6,37 +6,42 @@ import discrete_scores
 import time
 import math
 
+# Heuristically minimize g(x) - h(x) for one child. Pricing coordinates index
+# the possible parents in data-column order with the child itself omitted.
 class DCASolver:
-    def __init__(self, data, K, i, init_pattern, duals, C_set, maxit1, maxit2, err1, err2, regu_Lambda, obl_edge, forb_edge):
-        self.data = data
+    def __init__(self, bp, i, init_pattern, duals, obl_edge, forb_edge):
+        self.bp = bp
+        self.data = bp.data
         self.data_type = self.data.data_type
-        self.K = K
+        self.K = bp.K
         self.i = i
         self.init_pattern = init_pattern
         self.duals = duals
-        self.C_set = C_set
-        self.maxit1 = maxit1
-        self.maxit2 = maxit2
-        self.err1 = err1
-        self.err2 = err2
-        self.regu_Lambda = regu_Lambda
+        self.C_set = bp.C_set
+        self.maxit = bp.maxit
+        self.err1 = bp.epsilon
+        self.err2 = bp.epsilon2
+        self.regu_Lambda = bp.regu_Lambda
         self.evaluation_time = 0
         self.obl_edge = obl_edge
         self.forb_edge = forb_edge
+
 
     def g(self, x):
         n = self.data.n
         if self.data_type=='C':
             return continuous_scores.g(self.data, x, self.i, self.C_set, self.duals[n:n+len(self.C_set)], self.duals[n+len(self.C_set):], self.regu_Lambda)
-        else:
+        else: #'D'
             return discrete_scores.g(self.data, x, self.i, self.C_set, self.duals[n:n+len(self.C_set)], self.duals[n+len(self.C_set):])
         
     def h(self, x):
         if self.data_type=='C':
             return continuous_scores.h(self.data, x, self.i)
-        else:
+        else: #'D'
             return discrete_scores.h(self.data, x, self.i, self.regu_Lambda)
 
+    # Return the latest relaxed solution and (model, x, z). The next outer iteration reuses
+    # the accumulated cuts for g after the linearization of h changes.
     def convex_program(self, y, x, reserved_data):
         d = self.data
         n = d.n
@@ -93,14 +98,19 @@ class DCASolver:
         else:
             model, x, z = reserved_data
 
-        # set/update objective
+        # With y in the subgradient of h at the current point, minimize the cutting-plane model of g(x) - y @ x.
         model.setObjective(z - gp.quicksum(y[k] * x[k] for k in range(n-1)), GRB.MINIMIZE)
 
+        # These bounds measure the accuracy of this inner convex solve, independent of the tree's UB and LB.
         UB = np.inf
-        while iter < self.maxit2:
+        while iter < self.maxit:
+            self.bp.check_time_limit()
+            model.Params.TimeLimit = self.bp.remaining_time()
             model.Params.Threads = 1
             model.update()
             model.optimize()
+            if model.status == GRB.TIME_LIMIT:
+                raise TimeoutError("DCA inner optimization reached time limit")
             if model.status != GRB.OPTIMAL:
                 raise RuntimeError("Optimization failed")
 
@@ -124,17 +134,20 @@ class DCASolver:
         # print(iter)
         return x_new, (model,x,z)
 
+    # Add improving rounded families to K[i]. Return the pool, the final full-length
+    # parent indicator, its reduced cost and the time spent evaluating score functions.
     def solve(self):
         d = self.data
         n = d.n
         ndata = d.ndata
         i = self.i
 
-        if len(self.K[i])<50: # can tune this to control #candidates
-            x = np.random.rand(n)
+        # if len(self.K[i])<50: # can tune this to control #candidates
+        # Each pricing call draws a fresh starting point before applying the branch restrictions.
+        x = np.random.rand(n)
             # print(x)
-        else:
-            x = self.init_pattern
+        # else:
+            # x = self.init_pattern
         x = np.delete(x, i)
         if self.obl_edge is not None and i in self.obl_edge.keys():
             for j in self.obl_edge[i]:
@@ -151,7 +164,8 @@ class DCASolver:
 
         iter = 0
         reserved_data = None
-        while iter < self.maxit1:
+        while iter < self.maxit:
+            self.bp.check_time_limit()
             # Step 1: Get a new permutation and calculate y (subgradient for h)
             time1 = time.time()
             _, y = self.h(x)
@@ -168,7 +182,15 @@ class DCASolver:
             cost_x = self.g(new_x)[0] - self.h(new_x)[0]
             time2 = time.time()
             self.evaluation_time += time2 - time1
-            self.K[i] = np.vstack((self.K[i], np.insert(new_x, i, 0)))
+            
+            val_g_xk = self.g(new_x)[0]
+            val_h_xk = self.h(new_x)[0]
+            if self.data_type=='C':
+                rc_k = (val_g_xk-val_h_xk) * ndata/2 + (np.log(2*np.pi) + 1) * ndata/2 - self.duals[i]
+            else:
+                rc_k = (val_g_xk - val_h_xk) * ndata - self.duals[i]
+            if rc_k < -self.err1:
+                self.K[i] = np.vstack((self.K[i], np.insert(new_x, i, 0)))
 
             time1 = time.time()
             if abs(self.g(x)[0] - self.h(x)[0] - cost_x) < self.err1:
@@ -197,7 +219,13 @@ class DCASolver:
             obj_x = cost_x * ndata - self.duals[i]
         # obj_x = obj_x + np.sum(dual_for_Xx_constr[i,:])
 
-        
+        val_g_xk = self.g(x)[0]
+        val_h_xk = self.h(x)[0]
         x = np.insert(x, i, 0)
-        self.K[i] = np.vstack((self.K[i], x))
+        if self.data_type=='C':
+            rc_k = (val_g_xk-val_h_xk)* ndata/2 + (np.log(2*np.pi) + 1) * ndata/2 - self.duals[i]
+        else:
+            rc_k = (val_g_xk-val_h_xk)* ndata - self.duals[i]
+        if rc_k < -self.err1:
+            self.K[i] = np.vstack((self.K[i], x))
         return self.K, x, obj_x, self.evaluation_time
